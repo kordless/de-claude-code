@@ -1,109 +1,183 @@
 # de-claude-code
 
-Run Claude Code against a specific Ollama model through a local Python gateway.
-The gateway forwards structured requests to Ollama's native `/v1/messages`
-endpoint. Claude Code retains its own tool execution and permission prompts.
+**Drive real Claude Code against local Ollama models — with native tool calling, strict SSE streaming, verified air-gap kill switches, and automated build-spec diffing across upstream updates.**
 
-## Run it
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![Dependencies: Zero](https://img.shields.io/badge/pip%20deps-0%20(stdlib%20only)-brightgreen)
+![Baseline: Claude Code 2.1.357](https://img.shields.io/badge/claude--code%20baseline-2.1.357-orange)
+![Tests: 21 offline](https://img.shields.io/badge/offline%20tests-21%20passing-success)
 
-Use Python 3.10 or newer, a running Ollama server with native Messages support
-and an installed model that supports tools. The gateway has no pip dependencies.
+---
 
-In the first terminal, use the exact local model tag from `ollama list`. For example,
-if `qwen3-coder` is already installed on this machine, run
+## Why this exists
 
-```bash
-python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model qwen3-coder
+Claude Code ships as a ~326 MB Bun single-file binary speaking **only** the native Anthropic Messages API (`POST /v1/messages` + Anthropic SSE) — zero OpenAI `/v1/chat/completions` support.
+
+`de-claude-code` gives you two things in one zero-dependency repo:
+
+1. **A strict local gateway + launcher** ([`ollama_shim.py`](ollama_shim.py) + [`run_harness.sh`](run_harness.sh)) that forwards structured Messages requests straight to Ollama's native `/v1/messages` endpoint — keeping real `tool_use` / `tool_result` round trips, thinking blocks, images, and Claude Code's native permission prompts intact.
+2. **A reproducible binary-audit & release-diff pipeline** ([`scripts/extract_spec.py`](scripts/extract_spec.py), [`scripts/diff_builds.py`](scripts/diff_builds.py), [`scripts/sync_harness.py`](scripts/sync_harness.py)) that extracts a canonical build spec (`builds/<version>/spec.json`, `SPEC.md`, `hosts.blocklist`) whenever Claude Code updates, flags new hidden hosts or removed kill switches, and keeps `run_harness.sh` in sync.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CC["Claude Code CLI\n(real binary, native tools & permissions)"]
+    H["run_harness.sh\nANTHROPIC_BASE_URL + kill switches\n+ unknown-model window bypass"]
+    S["ollama_shim.py\n127.0.0.1:8790\nscrub headers · pin model · validate SSE"]
+    O["Ollama Server\nPOST /v1/messages\n(local tool-capable model)"]
+    B["OS / Container Egress Blocklist\nbuilds/2.1.357/hosts.blocklist\nblocks bridge.claudeusercontent.com,\nDatadog, non-API 1P hosts"]
+
+    CC --> H --> S --> O
+    CC -. "non-BASE_URL traffic\n(Remote Control / crash intake)" .-> B
 ```
 
-When Claude Code and the gateway run inside one container and Ollama runs on
-the host, replace `127.0.0.1:11434` above with `host.docker.internal:11434`.
-The host needs to be reachable from that container. Run the following from a
-second terminal in the same environment as the gateway.
+---
+
+## Quick Start (60 seconds)
+
+**Prerequisites**
+- Python 3.10+ (stdlib only — no `pip install`, no venv)
+- Ollama with native Anthropic `/v1/messages` support (verified on Ollama `0.40.25`)
+- An installed local model with `tools` capability (check with `ollama list` / `ollama show <tag>`)
+
+> **Important — Ollama context length:** Claude Code's full system prompt + built-in tool schemas exceed Ollama's default `4096`-token context window and will return `HTTP 400` (*"the prompt is longer than the context length currently available"*). Bump Ollama's context length to **32k–64k+** (via Ollama settings or `OLLAMA_CONTEXT_LENGTH=65536` on the Ollama host) before running full interactive sessions, or pass `--tools Read` for minimal prompts.
+
+### 1. Start the local gateway
+
+Pick an exact local tag from `ollama list` (e.g. `gemma4:latest` or `qwen3-coder`):
+
+```bash
+# Same machine as Ollama:
+python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model gemma4:latest
+
+# Inside a Docker container talking to Ollama on the host (default upstream):
+python3 ollama_shim.py --ollama-url http://host.docker.internal:11434 --model gemma4:latest
+```
+
+### 2. Verify live tool calling & streaming
+
+From a second terminal in the same environment as the gateway:
 
 ```bash
 python3 scripts/smoke_ollama.py
+```
+
+Expected output (two `PASS` lines):
+
+```text
+PASS  structured tool_use with ID and arguments
+PASS  tool_result, streamed text, end_turn and message_stop
+```
+
+The smoke test asks the model to invoke a synthetic `get_code` tool, feeds back a fresh random token tied to the `tool_use_id`, and verifies the exact token streams back cleanly with `end_turn` + `message_stop`. It never runs shell commands from a model.
+
+### 3. Launch Claude Code through the harness
+
+```bash
 bash run_harness.sh
 ```
 
-The smoke test requests a synthetic tool call. It supplies a newly generated
-value as the result and verifies that it comes back in a completed text stream.
-It never executes model-supplied commands. A model that ignores tools or
-fails to repeat the value will fail the test. Use `/status` in Claude Code
-to confirm the active endpoint. The launcher passes CLI arguments through.
+Run `/status` inside Claude Code to confirm the active local endpoint. Any CLI arguments passed to `run_harness.sh` are forwarded straight to `claude` (e.g. `bash run_harness.sh -p "summarize README.md"`).
 
-## Configuration
+---
 
-| Setting | Default | Behavior |
+## Reverse-Engineering Audit Highlights (`2.1.357` Baseline)
+
+Verified against the 326 MB Linux Bun ELF binary (`326,443,696` bytes, SHA-256 `13a0a73b1ffac5dd027d6ae91715fe2d23f5c64d6a48ddf70b7012f9ece5dc62`, `406,715` extracted string lines). Full machine-readable and human-readable specs live in [`builds/2.1.357/SPEC.md`](builds/2.1.357/SPEC.md) and [`FINDINGS.md`](FINDINGS.md).
+
+| Surface | Verified Finding | Practical Takeaway |
 | --- | --- | --- |
-| `OLLAMA_URL` or `--ollama-url` | `http://host.docker.internal:11434` | A server root, `/v1`, `/v1/messages` or legacy `/api/chat` URL. All target `/v1/messages`. |
-| `OLLAMA_MODEL` or `--model` | `deepseek-v4.1-flash` | Overrides every requested model, including secondary calls. The response reports the upstream model. |
-| `SHIM_HOST` or `--bind` | `127.0.0.1` | Local listener. Keep it on loopback. |
-| `SHIM_PORT` or positional port | `8790` | Set `SHIM_PORT` in both terminals and pass the same `--port` to the smoke test for a custom port. |
-| `OLLAMA_TIMEOUT` or `--timeout` | `300` | Upstream socket timeout in seconds. |
-| `SHIM_LOG` or `--log` | unset | A JSON line goes to stderr for each inference request. Optionally append to a file. |
+| **Inference protocol** | Native Anthropic Messages API only (`POST /v1/messages`, `count_tokens`, Anthropic SSE). Zero OpenAI `/v1/chat/completions` paths. | Forward directly to Ollama's native `/v1/messages` instead of lossy `/api/chat` translation. |
+| **Remote Control / Bridge** | Hardcoded `wss://bridge.claudeusercontent.com` and `wss://bridge-staging.claudeusercontent.com` (`/v1/environments/bridge`, `/v1/code/sessions`). | **`ANTHROPIC_BASE_URL` does NOT redirect these.** Block at OS/container level using [`builds/2.1.357/hosts.blocklist`](builds/2.1.357/hosts.blocklist). |
+| **Unknown local model names** | Client-side heuristics reject or mis-size unrecognized model names unless bypassed. | `run_harness.sh` sets `CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1`. |
+| **Air-gap & telemetry switches** | `27` detected `DISABLE_*` / `CLAUDE_CODE_DISABLE_*` switches; `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` is the primary gate; OTLP is opt-in via `CLAUDE_CODE_ENABLE_TELEMETRY`. | `run_harness.sh` enables the nonessential/telemetry/autoupdater/beta kill switches and explicitly runs `unset CLAUDE_CODE_ENABLE_TELEMETRY`. |
+| **Datadog references** | `browser-intake-us5-datadoghq.com` and `http-intake.logs.us5.datadoghq.com` belong to Claude Code's own error/crash-tracking SDK (`dd-error-tracking`). | Included in `hosts.blocklist` for strict air-gap setups. |
+| **Machine identity surface** | Thin: `/etc/machine-id`, `/var/lib/dbus/machine-id`, `IOPlatformUUID`, `wmic`; no `MachineGuid` registry key, no `Win32_ComputerSystemProduct`, no `os.hostname()`/`os.userInfo()` literals. | Per-OS hardware UUID only; session/account IDs are account-derived. |
 
-The original Docker hostname and model remain defaults for existing installations.
-Choose an installed local model explicitly if local inference is required.
-An Ollama server on localhost can also route requests to cloud models.
+---
 
-## Protocol and limits
+## Tracking Upstream Self-Updates (Build Spec & Diff Pipeline)
 
-- The JSON body retains tool schemas, tool choice, structured history, images,
-  thinking blocks and other fields. Only `model` changes. Ollama and the
-  selected model determine support for each field, including forced tool choice.
-- Streaming forwards complete SSE events as they arrive, including partial tool
-  arguments. The gateway releases the final stop reason only after `message_stop`.
-  Early EOF, malformed events and midstream errors produce an SSE error.
-  HTTP errors preserve upstream 4xx/5xx codes and `Retry-After`. Invalid
-  responses, including the older NDJSON dialect, fail explicitly.
-- `POST /v1/messages/count_tokens` gives a local character-based estimate.
-  `GET /health` reports gateway configuration only. Use the smoke test for inference.
-- Requests support gzip and chunked transfer. The request limit is 32 MiB both
-  before and after decompression. JSON replies are limited to 32 MiB and
-  each incoming SSE event to 8 MiB.
-- The listener uses plaintext HTTP without authentication. It builds a fresh
-  upstream request with fixed headers, omitting client credentials, cookies,
-  beta headers and query parameters. The configured upstream receives the
-  request body, including prompts, metadata and any tool results. Gateway logs
-  record timing, status, configured model and usage without request bodies.
-- The launcher's traffic flags and the gateway cover different concerns. Other
-  Claude Code connections, MCP servers and tools can use their own network
-  paths. The gateway provides no machine-wide egress control. The strings
-  listed in [FINDINGS.md](FINDINGS.md) are static evidence. Confirm actual
-  connections separately when evaluating network behavior.
-- `run_harness.sh` sets `CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1`
-  (so unknown local Ollama model names are not rejected by client-side context
-  window heuristics) and unsets `CLAUDE_CODE_ENABLE_TELEMETRY` (OTLP opt-in).
-  For a strict air-gap, note that Remote Control uses a separate hardcoded host
-  (`wss://bridge.claudeusercontent.com`, see `33_bridge.txt`) which is not
-  redirected by `ANTHROPIC_BASE_URL` and requires OS/firewall egress blocking.
-- **Ollama context length**: Claude Code's full system prompt and built-in tool
-  schemas exceed Ollama's default 4096-token context window (returning HTTP 400).
-  Set a larger context length on the Ollama server (e.g., 32k–64k+ via Ollama
-  settings or `OLLAMA_CONTEXT_LENGTH=65536`), or restrict tools with `--tools`.
-
-## Regression tests
-
-```bash
-python3 -B -m unittest discover -s tests -p 'test_gateway.py' -v
-```
-
-These tests use a loopback stand-in for Ollama. See the upstream
-[Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility)
-and [Claude Code setup](https://docs.ollama.com/integrations/claude-code) guides.
-
-## Build spec sheets & release diffing
-
-Track upstream Claude Code updates as versioned specs under `builds/<version>/`:
+Instead of brittle binary patches that shatter every time Claude Code updates, track every new release as a versioned build spec under `builds/<version>/`:
 
 ```bash
 # 1. Extract spec.json, SPEC.md, and hosts.blocklist from the installed claude binary
+#    (or pass --strings strings.txt to reuse an existing dump)
 python3 scripts/extract_spec.py
 
-# 2. Diff two builds and flag new non-base-URL hosts, removed kill switches, or protocol changes
-python3 scripts/diff_builds.py builds/<old>/spec.json builds/<new>/spec.json --fail-on-risk
+# 2. Diff two releases and flag new non-BASE_URL hosts, removed kill switches,
+#    protocol/SSE changes, or new identity sources (exits non-zero on risk)
+python3 scripts/diff_builds.py builds/2.1.357/spec.json builds/<new>/spec.json \
+  --out builds/<new>/CHANGES.md --fail-on-risk
 
-# 3. Verify (or sync) run_harness.sh and hosts.blocklist against the active build spec
-python3 scripts/sync_harness.py builds/2.1.357/spec.json --check --strict
+# 3. Verify (or regenerate) run_harness.sh and hosts.blocklist against the active spec
+#    --strict also fails if any uncategorized host appears in the new binary
+python3 scripts/sync_harness.py builds/2.1.357/spec.json \
+  --harness run_harness.sh --blocklist builds/2.1.357/hosts.blocklist --check --strict
 ```
+
+### Using the generated air-gap blocklist
+
+Every build generates `builds/<version>/hosts.blocklist` (`0.0.0.0 <host>`) covering `bridge_realtime`, `telemetry_crash`, and non-API `first_party` hosts. Apply it to `/etc/hosts` inside an isolated container or convert entries to Docker `--add-host <host>:0.0.0.0` flags.
+
+---
+
+## Configuration Reference
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `OLLAMA_URL` / `--ollama-url` | `http://host.docker.internal:11434` | Accepts a server root, `/v1`, `/v1/messages`, or legacy `/api/chat`; always targets `/v1/messages`. |
+| `OLLAMA_MODEL` / `--model` | `deepseek-v4.1-flash` | Overrides every requested model (including secondary calls). Set explicitly to an installed local tag. |
+| `SHIM_HOST` / `--bind` | `127.0.0.1` | Local listener address. Keep on loopback unless intentionally publishing across a container boundary. |
+| `SHIM_PORT` / positional port | `8790` | Listening port (`1..65535`). Set `SHIM_PORT` in both terminals and pass `--port` to `smoke_ollama.py`. |
+| `OLLAMA_TIMEOUT` / `--timeout` | `300` | Upstream socket timeout in seconds. |
+| `SHIM_LOG` / `--log` | unset | Emits one JSON log line to stderr per inference request; optionally appends to a file. |
+
+---
+
+## Gateway Guarantees & Limits
+
+- **Lossless structured forwarding**: Preserves `tools`, `tool_choice`, `tool_use` / `tool_result` history, images, `thinking` blocks, and system prompts — only rewrites `model`.
+- **Strict SSE stream integrity**: Streams complete SSE events live (including `input_json_delta`), withholds the final stop reason until `message_stop`, and converts early EOF, malformed SSE frames, or legacy NDJSON into explicit errors instead of false completions.
+- **Credential & header scrubbing**: Plaintext loopback listener; builds a fresh upstream request with fixed headers, stripping client `x-api-key`, `Authorization`, `Cookie`, `anthropic-beta`, and query params. Logs timing, status, model, and token usage without request bodies.
+- **Bounded memory & local helpers**: Supports gzip and chunked transfer with hard caps (32 MiB request/JSON body, 8 MiB per SSE event). `POST /v1/messages/count_tokens` is answered locally; `GET /health` reports gateway config only.
+- **Honest egress boundary**: The gateway only handles traffic routed to `ANTHROPIC_BASE_URL`. MCP servers, tools, and hardcoded non-API hosts (like `bridge.claudeusercontent.com`) require OS/container network policy. All `FINDINGS.md` and `SPEC.md` entries are static binary evidence — verify runtime traffic with a packet capture or proxy when evaluating strict air-gaps.
+
+---
+
+## Tests
+
+Run the entire offline regression suite (18 gateway tests against a loopback mock Ollama + 3 spec/diff/sync pipeline tests):
+
+```bash
+python3 -B -m unittest discover -s tests -v
+```
+
+---
+
+## Repository Map
+
+```text
+.
+├── ollama_shim.py                 # Stdlib local Anthropic /v1/messages -> Ollama gateway
+├── run_harness.sh                 # Air-gapped Claude Code launcher (synced from build spec)
+├── scripts/
+│   ├── smoke_ollama.py            # Live structured tool-calling + SSE round-trip verifier
+│   ├── extract_spec.py            # Binary/strings -> builds/<ver>/{spec.json,SPEC.md,hosts.blocklist}
+│   ├── diff_builds.py             # Release-to-release spec differ with --fail-on-risk
+│   └── sync_harness.py            # Verifies/regenerates run_harness.sh & hosts.blocklist
+├── builds/
+│   └── 2.1.357/                   # Baseline Claude Code 2.1.357 build spec, SPEC.md & blocklist
+├── tests/
+│   ├── test_gateway.py            # 18 loopback gateway & SSE integrity tests
+│   └── test_spec_pipeline.py      # Spec extractor, release differ & harness sync tests
+├── FINDINGS.md                    # Detailed reverse-engineering writeup with line citations
+└── recon.sh / recon2.sh / recon3.py  # Raw recon scripts + extracted 00–35_*.txt artifacts
+```
+
+### Upstream References
+- [Ollama Anthropic API Compatibility](https://docs.ollama.com/api/anthropic-compatibility)
+- [Ollama Claude Code Integration](https://docs.ollama.com/integrations/claude-code)
