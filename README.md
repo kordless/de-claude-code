@@ -7,6 +7,9 @@
 ![Baseline: Claude Code 2.1.357](https://img.shields.io/badge/claude--code%20baseline-2.1.357-orange)
 ![Tests: 21 offline](https://img.shields.io/badge/offline%20tests-21%20passing-success)
 
+![Claude Code TUI running /code-review locally against Ollama via 127.0.0.1:8790](assets/demo.png)
+*Real Claude Code `2.1.357` running `Skill(code-review)` + background subagent (`18.4k` tokens) locally through `127.0.0.1:8790` → Ollama (`gemma4-64k`), with `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` active.*
+
 ---
 
 ## Why this exists
@@ -189,6 +192,8 @@ python3 -B -m unittest discover -s tests -v
 │   └── sync_harness.py            # Verifies/regenerates run_harness.sh & hosts.blocklist
 ├── builds/
 │   └── 2.1.357/                   # Baseline Claude Code 2.1.357 build spec, SPEC.md & blocklist
+├── assets/
+│   └── demo.png                   # Live Claude Code TUI demo screenshot against local Ollama
 ├── tests/
 │   ├── test_gateway.py            # 18 loopback gateway & SSE integrity tests
 │   └── test_spec_pipeline.py      # Spec extractor, release differ & harness sync tests
