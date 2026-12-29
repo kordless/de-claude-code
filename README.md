@@ -92,3 +92,18 @@ python3 -B -m unittest discover -s tests -p 'test_gateway.py' -v
 These tests use a loopback stand-in for Ollama. See the upstream
 [Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility)
 and [Claude Code setup](https://docs.ollama.com/integrations/claude-code) guides.
+
+## Build spec sheets & release diffing
+
+Track upstream Claude Code updates as versioned specs under `builds/<version>/`:
+
+```bash
+# 1. Extract spec.json, SPEC.md, and hosts.blocklist from the installed claude binary
+python3 scripts/extract_spec.py
+
+# 2. Diff two builds and flag new non-base-URL hosts, removed kill switches, or protocol changes
+python3 scripts/diff_builds.py builds/<old>/spec.json builds/<new>/spec.json --fail-on-risk
+
+# 3. Verify (or sync) run_harness.sh and hosts.blocklist against the active build spec
+python3 scripts/sync_harness.py builds/2.1.357/spec.json --check --strict
+```
