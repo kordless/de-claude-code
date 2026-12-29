@@ -74,13 +74,31 @@ PASS  tool_result, streamed text, end_turn and message_stop
 
 The smoke test asks the model to invoke a synthetic `get_code` tool, feeds back a fresh random token tied to the `tool_use_id`, and verifies the exact token streams back cleanly with `end_turn` + `message_stop`. It never runs shell commands from a model.
 
-### 3. Launch Claude Code through the harness
+### 3. Launch the Interactive Claude Code UI
+
+Run the harness in your second terminal (in the same environment as the gateway) to open the real **Claude Code interactive TUI**:
 
 ```bash
+# Directly on the host / inside the container:
 bash run_harness.sh
+
+# Or from a host shell into a running container (e.g. n8 / Docker):
+docker exec -it -w /workspace/re <container> bash /workspace/re/run_harness.sh
 ```
 
-Run `/status` inside Claude Code to confirm the active local endpoint. Any CLI arguments passed to `run_harness.sh` are forwarded straight to `claude` (e.g. `bash run_harness.sh -p "summarize README.md"`).
+**What you should see live:**
+1. On first launch in a workspace, Claude Code displays its `Trust this folder?` confirmation prompt — select **Yes, I trust this folder**.
+2. Once the interactive TUI opens, type `/status` to verify the active endpoint is `http://127.0.0.1:8790` (your local gateway, not `api.anthropic.com`).
+3. Ask it to inspect the repo (for example: *"Read the first heading of README.md"*). You'll see live JSON request logs (`upstream_status: 200`, token counts, latency) roll in Terminal 1 while Claude Code renders native tool-approval prompts and streamed responses in Terminal 2.
+
+> **Tip — Zero-copy 64k Ollama model alias (no Ollama restart needed):**
+> If your Ollama server still defaults to `4096` context tokens and rejects Claude Code's full system prompt with `HTTP 400`, create a lightweight local alias with a larger `num_ctx`:
+> ```bash
+> printf 'FROM gemma4:latest\nPARAMETER num_ctx 65536\n' | ollama create gemma4-64k -f -
+> python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model gemma4-64k
+> ```
+
+Any extra CLI arguments passed to `run_harness.sh` are forwarded straight to `claude` (e.g. `bash run_harness.sh -p "summarize README.md" --tools Read`).
 
 ---
 
