@@ -1,20 +1,24 @@
 <div align="center">
 
+<p><em>"Time to declaude."</em> — <strong>Yann LeCun</strong></p>
+
 <h1>DE-CLAUDE-CODE</h1>
 
 <p><strong><em>On démonte Claude Code, monsieur.</em></strong></p>
 
-<p><em>"Time to declaude."</em> — <strong>Yann LeCun</strong></p>
+<p><strong>Run Claude Code on a local Messages gateway.</strong></p>
 
 <p>
-  <strong>Local Anthropic <code>/v1/messages</code> Gateway · Air-Gap Harness · Binary Build-Spec &amp; Release Diff Pipeline</strong>
+  <a href="#quick-start-60-seconds">Air-Gap Harness</a> ·
+  <a href="#tracking-upstream-self-updates-build-spec--diff-pipeline">Binary Build Spec</a> ·
+  <a href="#examples">Examples</a>
 </p>
 
 <p>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/pip%20deps-0%20(stdlib%20only)-brightgreen?style=flat-square" alt="Dependencies: Zero" />
   <img src="https://img.shields.io/badge/claude--code%20baseline-2.1.357-orange?style=flat-square" alt="Baseline: Claude Code 2.1.357" />
-  <img src="https://img.shields.io/badge/offline%20tests-21%20passing-success?style=flat-square" alt="Tests: 21 offline" />
+  <img src="https://img.shields.io/badge/offline%20tests-23%20passing-success?style=flat-square" alt="Tests: 23 offline" />
   <img src="https://img.shields.io/badge/license-Gnosis--PL--2.0%20(No--Capture)-red?style=flat-square" alt="License: Gnosis-PL-2.0" />
 </p>
 
@@ -142,7 +146,7 @@ Instead of brittle binary patches that shatter every time Claude Code updates, t
 
 ```bash
 # 1. Extract spec.json, SPEC.md, and hosts.blocklist from the installed claude binary
-#    (or pass --strings recon/strings.txt to reuse an existing dump)p)
+#    (or pass --strings recon/strings.txt to reuse an existing dump)
 python3 scripts/extract_spec.py
 
 # 2. Diff two releases and flag new non-BASE_URL hosts, removed kill switches,
@@ -162,12 +166,49 @@ Every build generates `builds/<version>/hosts.blocklist` (`0.0.0.0 <host>`) cove
 
 ---
 
+## Model Mapping & Examples
+
+### Examples
+
+**1. Pin everything to one local Ollama model**
+
+```bash
+python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model gemma4-64k
+```
+
+**2. Map Claude's `/model` tiers to different local Ollama models**
+
+Because Claude Code's `/model` picker switches between Anthropic model names (`haiku`, `sonnet`, `opus`, etc.) — and automatically sends a small fast model for background tasks/subagents — pass `--model-map` (or `OLLAMA_MODEL_MAP`) so switching `/model` inside Claude Code routes live to different local Ollama models:
+
+```bash
+python3 ollama_shim.py \
+  --ollama-url http://127.0.0.1:11434 \
+  --model gemma4-64k \
+  --model-map "haiku=qwen3.5:4b,sonnet=gemma4-64k,opus=gemma4:12b"
+```
+
+How matching works:
+1. **Exact match** (case-insensitive) wins first (e.g. `claude-sonnet-4-5=qwen3-coder`).
+2. **Glob (`*`, `?`) or substring match** in declaration order (e.g. `haiku` matches `claude-haiku-4-5-20251001`, `opus` matches `claude-opus-4-7`).
+3. **Fallback** to `--model` / `OLLAMA_MODEL` when no rule matches.
+
+You can also pass a JSON object via `OLLAMA_MODEL_MAP` (e.g. `export OLLAMA_MODEL_MAP='{"haiku":"qwen3.5:4b","sonnet":"gemma4-64k","opus":"gemma4:12b"}'`). Active mappings appear in `GET /health`, and every JSON request log records both `requested_model` and resolved `model` so you can watch `/model` switches happen live.
+
+**3. One-shot non-interactive task through the harness**
+
+```bash
+bash run_harness.sh -p "Summarize the architecture of ollama_shim.py" --tools Read
+```
+
+---
+
 ## Configuration Reference
 
 | Setting | Default | Behavior |
 | --- | --- | --- |
 | `OLLAMA_URL` / `--ollama-url` | `http://host.docker.internal:11434` | Accepts a server root, `/v1`, `/v1/messages`, or legacy `/api/chat`; always targets `/v1/messages`. |
-| `OLLAMA_MODEL` / `--model` | `deepseek-v4.1-flash` | Overrides every requested model (including secondary calls). Set explicitly to an installed local tag. |
+| `OLLAMA_MODEL` / `--model` | `deepseek-v4.1-flash` | Default/fallback Ollama model tag when no `--model-map` rule matches. Set explicitly to an installed local tag. |
+| `OLLAMA_MODEL_MAP` / `--model-map` | unset | Comma-separated `pattern=ollama_tag` rules (repeatable) or JSON object mapping Claude models/tiers (`haiku`, `sonnet`, `opus`, exact IDs, globs) to local Ollama tags. |
 | `SHIM_HOST` / `--bind` | `127.0.0.1` | Local listener address. Keep on loopback unless intentionally publishing across a container boundary. |
 | `SHIM_PORT` / positional port | `8790` | Listening port (`1..65535`). Set `SHIM_PORT` in both terminals and pass `--port` to `smoke_ollama.py`. |
 | `OLLAMA_TIMEOUT` / `--timeout` | `300` | Upstream socket timeout in seconds. |
@@ -187,7 +228,7 @@ Every build generates `builds/<version>/hosts.blocklist` (`0.0.0.0 <host>`) cove
 
 ## Tests
 
-Run the entire offline regression suite (18 gateway tests against a loopback mock Ollama + 3 spec/diff/sync pipeline tests):
+Run the entire offline regression suite (20 gateway tests against a loopback mock Ollama + 3 spec/diff/sync pipeline tests):
 
 ```bash
 python3 -B -m unittest discover -s tests -v

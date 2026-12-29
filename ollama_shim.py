@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fnmatch
 import gzip
 import http.client as http
 import http.server as server
@@ -24,11 +25,75 @@ DEFAULT_HOST = os.getenv("SHIM_HOST", "127.0.0.1")
 DEFAULT_PORT = int(os.getenv("SHIM_PORT", "8790"))
 DEFAULT_OLLAMA_URL = os.getenv("OLLAMA_URL", "http://host.docker.internal:11434")
 DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "deepseek-v4.1-flash")
+DEFAULT_MODEL_MAP = os.getenv("OLLAMA_MODEL_MAP", "")
 DEFAULT_LOG_PATH = os.getenv("SHIM_LOG", "")
 DEFAULT_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "300"))
 MAX_BODY = 32 * 1024 * 1024
 MAX_EVENT = 8 * 1024 * 1024
 LOG_LOCK = threading.Lock()
+
+
+def parse_model_map(spec: str | list[str] | dict[str, str] | None) -> list[tuple[str, str]]:
+    """Parse model routing rules from CSV ('haiku=qwen3.5:4b,opus=gemma4:12b'),
+    repeatable CLI args, or a JSON object string/dict.
+    """
+    if not spec:
+        return []
+    if isinstance(spec, dict):
+        items = list(spec.items())
+    else:
+        raw_entries = [spec] if isinstance(spec, str) else list(spec)
+        items = []
+        for entry in raw_entries:
+            if isinstance(entry, tuple) and len(entry) == 2:
+                items.append(entry)
+                continue
+            text = entry.strip()
+            if not text:
+                continue
+            if text.startswith("{"):
+                parsed = json.loads(text)
+                if not isinstance(parsed, dict):
+                    raise ValueError("JSON model map must be an object of {pattern: ollama_model}")
+                items.extend(parsed.items())
+            else:
+                for part in text.split(","):
+                    part = part.strip()
+                    if not part:
+                        continue
+                    key, sep, value = part.partition("=")
+                    if not sep:
+                        raise ValueError(f"Expected pattern=model in model map entry: {part!r}")
+                    items.append((key, value))
+    rules: list[tuple[str, str]] = []
+    for key, value in items:
+        if not isinstance(key, str) or not isinstance(value, str):
+            raise ValueError("Model map keys and values must be strings")
+        k, v = key.strip(), value.strip()
+        if not k or not v:
+            raise ValueError(f"Empty pattern or target model in model map: {key!r}={value!r}")
+        rules.append((k, v))
+    return rules
+
+
+def resolve_model(requested: object, default_model: str,
+                  model_map: list[tuple[str, str]]) -> str:
+    """Resolve an incoming Anthropic model ID to a local Ollama model tag."""
+    if not model_map or not isinstance(requested, str) or not requested.strip():
+        return default_model
+    req = requested.strip().lower()
+    # 1. Exact case-insensitive match wins first.
+    for pattern, target in model_map:
+        if pattern.lower() == req:
+            return target
+    # 2. Glob (if wildcards present) or case-insensitive substring match in order.
+    for pattern, target in model_map:
+        pat = pattern.lower()
+        if ("*" in pat or "?" in pat) and fnmatch.fnmatchcase(req, pat):
+            return target
+        if pat in req:
+            return target
+    return default_model
 
 
 def messages_endpoint(value: str) -> url.SplitResult:
@@ -219,17 +284,21 @@ def validated_events(upstream):
 class ShimHTTPServer(server.ThreadingHTTPServer):
     def __init__(self, server_address, ollama_url=DEFAULT_OLLAMA_URL,
                  ollama_model=DEFAULT_OLLAMA_MODEL, log_path=DEFAULT_LOG_PATH,
-                 upstream_timeout=DEFAULT_TIMEOUT):
+                 upstream_timeout=DEFAULT_TIMEOUT, model_map=None):
         self.endpoint = messages_endpoint(ollama_url)
         self.ollama_url = self.endpoint.geturl()
         self.ollama_model = ollama_model
         if not ollama_model or not ollama_model.strip():
             raise ValueError("Set OLLAMA_MODEL to an installed model")
+        self.model_map = parse_model_map(model_map)
         if not math.isfinite(upstream_timeout) or upstream_timeout <= 0:
             raise ValueError("Timeout must be positive")
         self.upstream_timeout = upstream_timeout
         self.log_path = log_path
         super().__init__(server_address, OllamaShimHandler)
+
+    def resolve_model(self, requested):
+        return resolve_model(requested, self.ollama_model, self.model_map)
 
     def audit(self, **fields):
         stamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
@@ -273,8 +342,11 @@ class OllamaShimHandler(server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.partition("?")[0] in ("/", "/health", "/healthz"):
-            self.send_json(200, {"status": "ok", "ollama_model": self.server.ollama_model,
-                                 "ollama_url": self.server.ollama_url})
+            info = {"status": "ok", "ollama_model": self.server.ollama_model,
+                    "ollama_url": self.server.ollama_url}
+            if self.server.model_map:
+                info["model_map"] = dict(self.server.model_map)
+            self.send_json(200, info)
         else:
             self.send_json(404, error("Unknown endpoint", "not_found_error"))
 
@@ -289,7 +361,9 @@ class OllamaShimHandler(server.BaseHTTPRequestHandler):
                 raise ValueError("Expected boolean stream")
             if not isinstance(body.get("messages"), list):
                 raise ValueError("Expected messages")
-            body["model"] = self.server.ollama_model
+            requested_model = body.get("model")
+            resolved_model = self.server.resolve_model(requested_model)
+            body["model"] = resolved_model
             request = encode(body)
         except TooLarge:
             self.send_json(413, error("Request exceeds 32 MiB", "request_too_large"))
@@ -302,7 +376,9 @@ class OllamaShimHandler(server.BaseHTTPRequestHandler):
             self.send_json(200, {"input_tokens": estimate_tokens(body)})
             return
         started = time.monotonic()
-        self.stats = {"model": self.server.ollama_model, "stream": body.get("stream", False)}
+        self.stats = {"model": resolved_model, "stream": body.get("stream", False)}
+        if self.server.model_map and isinstance(requested_model, str):
+            self.stats["requested_model"] = requested_model
         try:
             self.proxy(request, body.get("stream", False))
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
@@ -410,18 +486,24 @@ def main(argv=None):
     parser.add_argument("port", nargs="?", type=int, default=DEFAULT_PORT, help="Listen port")
     parser.add_argument("-b", "--bind", default=DEFAULT_HOST, help="Bind address")
     parser.add_argument("--ollama-url", default=DEFAULT_OLLAMA_URL, help="Ollama server URL")
-    parser.add_argument("--model", default=DEFAULT_OLLAMA_MODEL, help="Pinned Ollama model")
+    parser.add_argument("--model", default=DEFAULT_OLLAMA_MODEL, help="Default/fallback Ollama model")
+    parser.add_argument("--model-map", action="append", default=None,
+                        help="Map Claude model names/tiers to Ollama tags (e.g. haiku=qwen3.5:4b,sonnet=gemma4-64k,opus=gemma4:12b; repeatable or JSON)")
     parser.add_argument("--log", default=DEFAULT_LOG_PATH, help="Optional JSONL log path")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="Socket timeout in seconds")
     args = parser.parse_args(argv)
+    raw_map = args.model_map if args.model_map is not None else DEFAULT_MODEL_MAP
     try:
         instance = ShimHTTPServer((args.bind, args.port), args.ollama_url,
-                                  args.model, args.log, args.timeout)
+                                  args.model, args.log, args.timeout, model_map=raw_map)
     except (ValueError, OSError, OverflowError) as exc:
         parser.error(str(exc))
     with instance:
-        instance.audit(listen=instance.server_address, model=instance.ollama_model,
-                       upstream=instance.ollama_url)
+        startup = {"listen": instance.server_address, "model": instance.ollama_model,
+                   "upstream": instance.ollama_url}
+        if instance.model_map:
+            startup["model_map"] = dict(instance.model_map)
+        instance.audit(**startup)
         try:
             instance.serve_forever()
         except KeyboardInterrupt:

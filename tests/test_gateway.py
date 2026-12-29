@@ -358,6 +358,66 @@ class GatewayTest(unittest.TestCase):
         history = self.upstream.requests[1][2]["messages"]
         self.assertEqual(history[1]["content"][0]["id"], history[2]["content"][0]["tool_use_id"])
 
+    def test_model_map_routes_claude_tiers_to_local_ollama_models(self):
+        rules = shim.parse_model_map(
+            "haiku=qwen3.5:4b,sonnet=gemma4-64k,opus=gemma4:12b,claude-sonnet-4-5=exact-sonnet"
+        )
+        mapped = self.serve(shim.ShimHTTPServer(
+            ("127.0.0.1", 0),
+            ollama_url=f"http://127.0.0.1:{self.upstream.server_port}",
+            ollama_model="fallback-model",
+            model_map=rules,
+            upstream_timeout=3,
+        ))
+        self.upstream.reply = (200, "application/json", json.dumps(assistant([{"type": "text", "text": "ok"}])).encode(), {})
+
+        def send_to_mapped(model_name):
+            client = http.client.HTTPConnection(*mapped.server_address, timeout=5)
+            try:
+                client.request("POST", "/v1/messages",
+                               json.dumps(request_body(model=model_name)),
+                               {"Content-Type": "application/json"})
+                resp = client.getresponse()
+                resp.read()
+                self.assertEqual(resp.status, 200)
+            finally:
+                client.close()
+
+        send_to_mapped("claude-haiku-4-5-20251001")
+        send_to_mapped("claude-sonnet-4-6")
+        send_to_mapped("claude-sonnet-4-5")
+        send_to_mapped("claude-opus-4-7")
+        send_to_mapped("unmapped-custom-model")
+
+        routed = [req[2]["model"] for req in self.upstream.requests]
+        self.assertEqual(routed, [
+            "qwen3.5:4b",
+            "gemma4-64k",
+            "exact-sonnet",
+            "gemma4:12b",
+            "fallback-model",
+        ])
+
+        # Verify /health exposes the active model_map
+        client = http.client.HTTPConnection(*mapped.server_address, timeout=5)
+        try:
+            client.request("GET", "/health")
+            resp = client.getresponse()
+            health = json.loads(resp.read())
+            self.assertEqual(resp.status, 200)
+            self.assertEqual(health["model_map"]["haiku"], "qwen3.5:4b")
+            self.assertEqual(health["model_map"]["opus"], "gemma4:12b")
+        finally:
+            client.close()
+
+    def test_model_map_parsing_json_and_validation(self):
+        parsed = shim.parse_model_map('{"haiku": "qwen3.5:4b", "fable*": "gemma4:12b"}')
+        self.assertEqual(shim.resolve_model("fable-5-2", "default", parsed), "gemma4:12b")
+        self.assertEqual(shim.resolve_model("claude-haiku-4-5", "default", parsed), "qwen3.5:4b")
+        for bad in ("no-equals-sign", "=missing-key", "missing-val=", "[1,2,3]"):
+            with self.assertRaises(ValueError):
+                shim.parse_model_map(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
