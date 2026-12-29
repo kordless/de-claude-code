@@ -105,7 +105,7 @@ Instead of brittle binary patches that shatter every time Claude Code updates, t
 
 ```bash
 # 1. Extract spec.json, SPEC.md, and hosts.blocklist from the installed claude binary
-#    (or pass --strings strings.txt to reuse an existing dump)
+#    (or pass --strings recon/strings.txt to reuse an existing dump)p)
 python3 scripts/extract_spec.py
 
 # 2. Diff two releases and flag new non-BASE_URL hosts, removed kill switches,
@@ -174,8 +174,9 @@ python3 -B -m unittest discover -s tests -v
 ├── tests/
 │   ├── test_gateway.py            # 18 loopback gateway & SSE integrity tests
 │   └── test_spec_pipeline.py      # Spec extractor, release differ & harness sync tests
+├── recon/                         # Raw recon scripts, strings.txt & 00–35_*.txt (see recon/README.md)
 ├── FINDINGS.md                    # Detailed reverse-engineering writeup with line citations
-└── recon.sh / recon2.sh / recon3.py  # Raw recon scripts + extracted 00–35_*.txt artifacts
+└── README.md
 ```
 
 ### Upstream References
