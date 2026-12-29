@@ -9,7 +9,7 @@
 <p><strong>Run Claude Code on a local Messages gateway.</strong></p>
 
 <p>
-  <a href="#quick-start-60-seconds">Air-Gap Harness</a> ·
+  <a href="#quick-start">Air-Gap Harness</a> ·
   <a href="#tracking-upstream-self-updates-build-spec--diff-pipeline">Binary Build Spec</a> ·
   <a href="#examples">Examples</a>
 </p>
@@ -68,69 +68,37 @@ flowchart LR
 
 ---
 
-## Quick Start (60 seconds)
+## Quick Start
 
-**Prerequisites**
-- Python 3.10+ (stdlib only — no `pip install`, no venv)
-- Ollama with native Anthropic `/v1/messages` support (verified on Ollama `0.40.25`)
-- An installed local model with `tools` capability (check with `ollama list` / `ollama show <tag>`)
-
-> **Important — Ollama context length:** Claude Code's full system prompt + built-in tool schemas exceed Ollama's default `4096`-token context window and will return `HTTP 400` (*"the prompt is longer than the context length currently available"*). Bump Ollama's context length to **32k–64k+** (via Ollama settings or `OLLAMA_CONTEXT_LENGTH=65536` on the Ollama host) before running full interactive sessions, or pass `--tools Read` for minimal prompts.
-
-### 1. Start the local gateway
-
-Pick an exact local tag from `ollama list` (e.g. `gemma4:latest` or `qwen3-coder`):
+Requires Python 3.10+ (zero pip deps), Ollama with native `/v1/messages` support (verified on `0.40.25`), and any tool-capable local model (`ollama list`).
 
 ```bash
-# Same machine as Ollama:
-python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model gemma4:latest
+# 1. Give your local model a 64k context window (zero-copy alias — avoids Ollama's 4096-token HTTP 400)
+printf 'FROM gemma4:latest\nPARAMETER num_ctx 65536\n' | ollama create gemma4-64k -f -
 
-# Inside a Docker container talking to Ollama on the host (default upstream):
-python3 ollama_shim.py --ollama-url http://host.docker.internal:11434 --model gemma4:latest
-```
+# 2. Terminal 1 — start the local gateway
+python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model gemma4-64k
 
-### 2. Verify live tool calling & streaming
-
-From a second terminal in the same environment as the gateway:
-
-```bash
+# 3. Terminal 2 — verify live tool calling (2 PASS lines), then open the Claude Code TUI
 python3 scripts/smoke_ollama.py
+bash run_harness.sh
 ```
 
-Expected output (two `PASS` lines):
+Inside Claude Code, confirm `Trust this folder?`, type `/status` to verify `http://127.0.0.1:8790`, and watch live `200` JSON request logs scroll in Terminal 1. Extra arguments to `run_harness.sh` pass straight through to `claude`.
 
-```text
-PASS  structured tool_use with ID and arguments
-PASS  tool_result, streamed text, end_turn and message_stop
-```
-
-The smoke test asks the model to invoke a synthetic `get_code` tool, feeds back a fresh random token tied to the `tool_use_id`, and verifies the exact token streams back cleanly with `end_turn` + `message_stop`. It never runs shell commands from a model.
-
-### 3. Launch the Interactive Claude Code UI
-
-Run the harness in your second terminal (in the same environment as the gateway) to open the real **Claude Code interactive TUI**:
+<details>
+<summary>Running Claude Code inside a Docker container against host Ollama</summary>
 
 ```bash
-# Directly on the host / inside the container:
-bash run_harness.sh
+# Terminal 1 — gateway inside container -> host Ollama
+docker exec -it -w /workspace/re <container> \
+  python3 /workspace/re/ollama_shim.py --ollama-url http://host.docker.internal:11434 --model gemma4-64k
 
-# Or from a host shell into a running container (e.g. n8 / Docker):
+# Terminal 2 — interactive Claude Code TUI inside container
 docker exec -it -w /workspace/re <container> bash /workspace/re/run_harness.sh
 ```
 
-**What you should see live:**
-1. On first launch in a workspace, Claude Code displays its `Trust this folder?` confirmation prompt — select **Yes, I trust this folder**.
-2. Once the interactive TUI opens, type `/status` to verify the active endpoint is `http://127.0.0.1:8790` (your local gateway, not `api.anthropic.com`).
-3. Ask it to inspect the repo (for example: *"Read the first heading of README.md"*). You'll see live JSON request logs (`upstream_status: 200`, token counts, latency) roll in Terminal 1 while Claude Code renders native tool-approval prompts and streamed responses in Terminal 2.
-
-> **Tip — Zero-copy 64k Ollama model alias (no Ollama restart needed):**
-> If your Ollama server still defaults to `4096` context tokens and rejects Claude Code's full system prompt with `HTTP 400`, create a lightweight local alias with a larger `num_ctx`:
-> ```bash
-> printf 'FROM gemma4:latest\nPARAMETER num_ctx 65536\n' | ollama create gemma4-64k -f -
-> python3 ollama_shim.py --ollama-url http://127.0.0.1:11434 --model gemma4-64k
-> ```
-
-Any extra CLI arguments passed to `run_harness.sh` are forwarded straight to `claude` (e.g. `bash run_harness.sh -p "summarize README.md" --tools Read`).
+</details>
 
 ---
 
