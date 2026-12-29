@@ -1,15 +1,30 @@
-# de-claude-code
+<div align="center">
 
-**Drive real Claude Code against local Ollama models — with native tool calling, strict SSE streaming, verified air-gap kill switches, and automated build-spec diffing across upstream updates.**
+<h1>DE-CLAUDE-CODE</h1>
 
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Dependencies: Zero](https://img.shields.io/badge/pip%20deps-0%20(stdlib%20only)-brightgreen)
-![Baseline: Claude Code 2.1.357](https://img.shields.io/badge/claude--code%20baseline-2.1.357-orange)
-![Tests: 21 offline](https://img.shields.io/badge/offline%20tests-21%20passing-success)
-![License: Gnosis-PL-2.0](https://img.shields.io/badge/license-Gnosis--PL--2.0%20(No--Capture)-red)
+<p><strong><em>On démonte Claude Code, monsieur.</em></strong></p>
 
-![Claude Code TUI running /code-review locally against Ollama via 127.0.0.1:8790](assets/demo.png)
-*Real Claude Code `2.1.357` running `Skill(code-review)` + background subagent (`18.4k` tokens) locally through `127.0.0.1:8790` → Ollama (`gemma4-64k`), with `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` active.*
+<p><em>"Time to declaude."</em> — <strong>Yann LeCun</strong></p>
+
+<p>
+  <strong>Local Anthropic <code>/v1/messages</code> Gateway · Air-Gap Harness · Binary Build-Spec &amp; Release Diff Pipeline</strong>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/pip%20deps-0%20(stdlib%20only)-brightgreen?style=flat-square" alt="Dependencies: Zero" />
+  <img src="https://img.shields.io/badge/claude--code%20baseline-2.1.357-orange?style=flat-square" alt="Baseline: Claude Code 2.1.357" />
+  <img src="https://img.shields.io/badge/offline%20tests-21%20passing-success?style=flat-square" alt="Tests: 21 offline" />
+  <img src="https://img.shields.io/badge/license-Gnosis--PL--2.0%20(No--Capture)-red?style=flat-square" alt="License: Gnosis-PL-2.0" />
+</p>
+
+<br />
+
+<img src="assets/demo.png" alt="Claude Code TUI running /code-review locally against Ollama via 127.0.0.1:8790" width="90%" />
+
+<p><sub><em>Real Claude Code <code>2.1.357</code> running <code>Skill(code-review)</code> + background subagent (<code>18.4k</code> tokens) locally through <code>127.0.0.1:8790</code> → Ollama (<code>gemma4-64k</code>), with <code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1</code> active.</em></sub></p>
+
+</div>
 
 ---
 
