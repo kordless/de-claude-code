@@ -1,782 +1,432 @@
 #!/usr/bin/env python3
-"""Anthropic Messages API -> Ollama /api/chat translation shim (stdlib only).
-
-Listens on 0.0.0.0:8790 by default and translates POST /v1/messages requests
-from the Claude Code harness into Ollama /api/chat calls.
-
-Usage (direct or python3 -m http.server-style):
-    python3 ollama_shim.py
-    python3 -m ollama_shim [port] [--bind 0.0.0.0]
-
-Environment variables:
-    OLLAMA_URL    Upstream Ollama chat endpoint
-                  (default: http://host.docker.internal:11434/api/chat)
-    OLLAMA_MODEL  Ollama model name (default: deepseek-v4.1-flash)
-    SHIM_HOST     Bind address (default: 0.0.0.0)
-    SHIM_PORT     Listen port (default: 8790)
-    SHIM_LOG      Log file path (default: /workspace/hn/re/shim.log)
-    OLLAMA_TIMEOUT Upstream socket timeout in seconds (default: 300)
-"""
+"""Local Claude Code gateway to Ollama's native Messages API. Python 3.10+."""
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import gzip
-import http.server
+import http.client as http
+import http.server as server
+import io
 import json
+import math
 import os
+import re
 import sys
 import threading
-import urllib.error
-import urllib.parse
-import urllib.request
-import uuid
-from typing import Any
+import time
+import urllib.parse as url
+import zlib
+from contextlib import closing
 
-DEFAULT_HOST = os.environ.get("SHIM_HOST", "0.0.0.0")
-DEFAULT_PORT = int(os.environ.get("SHIM_PORT", "8790"))
-DEFAULT_OLLAMA_URL = os.environ.get(
-    "OLLAMA_URL", "http://host.docker.internal:11434/api/chat"
-)
-DEFAULT_OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "deepseek-v4.1-flash")
-DEFAULT_LOG_PATH = os.environ.get("SHIM_LOG", "/workspace/hn/re/shim.log")
-DEFAULT_TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "300"))
-
-# Top-level Anthropic /v1/messages fields that are translated to Ollama.
-HANDLED_FIELDS = {
-    "model",
-    "messages",
-    "system",
-    "max_tokens",
-    "stream",
-    "temperature",
-    "top_p",
-    "top_k",
-    "stop_sequences",
-}
-
-_LOG_LOCK = threading.Lock()
+DEFAULT_HOST = os.getenv("SHIM_HOST", "127.0.0.1")
+DEFAULT_PORT = int(os.getenv("SHIM_PORT", "8790"))
+DEFAULT_OLLAMA_URL = os.getenv("OLLAMA_URL", "http://host.docker.internal:11434")
+DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "deepseek-v4.1-flash")
+DEFAULT_LOG_PATH = os.getenv("SHIM_LOG", "")
+DEFAULT_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "300"))
+MAX_BODY = 32 * 1024 * 1024
+MAX_EVENT = 8 * 1024 * 1024
+LOG_LOCK = threading.Lock()
 
 
-def log_line(level: str, message: str, log_path: str = DEFAULT_LOG_PATH) -> None:
-    """Append a timestamped log line to shim.log and stderr."""
-    ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-    entry = f"{ts} [{level}] {message}\n"
-    with _LOG_LOCK:
-        try:
-            parent = os.path.dirname(log_path)
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            with open(log_path, "a", encoding="utf-8") as fh:
-                fh.write(entry)
-                fh.flush()
-        except OSError as exc:
-            sys.stderr.write(f"{ts} [ERROR] Failed writing {log_path}: {exc}\n")
-        sys.stderr.write(entry)
-        sys.stderr.flush()
+def messages_endpoint(value: str) -> url.SplitResult:
+    """Accept a server root, a native endpoint or the previous /api/chat setting."""
+    target = url.urlsplit(value)
+    if (target.scheme not in ("http", "https") or not target.hostname
+            or target.username is not None or target.query or target.fragment
+            or target.port == 0):
+        raise ValueError("Expected an HTTP(S) Ollama URL without credentials or query")
+    path = target.path.rstrip("/")
+    for suffix in ("/api/chat", "/v1/messages", "/v1"):
+        if path.endswith(suffix):
+            path = path[:-len(suffix)]
+            break
+    return target._replace(path=path + "/v1/messages")
 
 
-def _flatten_system(system_field: Any, warnings: list[str]) -> str:
-    """Extract plain text from Anthropic's top-level system field."""
-    if system_field is None:
-        return ""
-    if isinstance(system_field, str):
-        return system_field
-    if isinstance(system_field, list):
-        parts: list[str] = []
-        for idx, block in enumerate(system_field):
-            if isinstance(block, str):
-                parts.append(block)
-            elif isinstance(block, dict):
-                btype = block.get("type", "text")
-                if btype == "text":
-                    parts.append(str(block.get("text", "")))
-                else:
-                    warnings.append(
-                        f"Flattened unsupported system block[{idx}] type={btype}"
-                    )
-                    parts.append(json.dumps(block, ensure_ascii=False))
-                if "cache_control" in block:
-                    warnings.append(f"Dropped system[{idx}].cache_control")
-            else:
-                parts.append(str(block))
-        return "\n\n".join(p for p in parts if p)
-    warnings.append(f"Coerced non-string/list system field of type {type(system_field).__name__}")
-    return str(system_field)
+def encode(obj: object) -> bytes:
+    return json.dumps(obj, separators=(",", ":"), allow_nan=False).encode()
 
 
-def _flatten_tool_result_content(content: Any) -> str:
-    """Flatten nested tool_result.content (str or list of content blocks)."""
-    if content is None:
-        return ""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        pieces: list[str] = []
-        for item in content:
-            if isinstance(item, str):
-                pieces.append(item)
-            elif isinstance(item, dict):
-                if item.get("type") == "text":
-                    pieces.append(str(item.get("text", "")))
-                else:
-                    pieces.append(json.dumps(item, ensure_ascii=False))
-            else:
-                pieces.append(str(item))
-        return "\n".join(pieces)
-    return json.dumps(content, ensure_ascii=False)
+def decode(raw: bytes) -> dict:
+    obj = json.loads(raw.decode("utf-8"))
+    if not isinstance(obj, dict):
+        raise ValueError("Expected a JSON object")
+    return obj
 
 
-def _flatten_content(content: Any, role: str, warnings: list[str]) -> str:
-    """Flatten Anthropic message content (string or block list) into text."""
-    if content is None:
-        return ""
-    if isinstance(content, str):
-        return content
-    if not isinstance(content, list):
-        warnings.append(
-            f"Coerced unexpected content type={type(content).__name__} in role={role}"
-        )
-        return str(content)
+def error(message: str, kind: str = "api_error") -> dict:
+    return {"type": "error", "error": {"type": kind, "message": message}}
 
-    parts: list[str] = []
-    for idx, block in enumerate(content):
-        if isinstance(block, str):
-            parts.append(block)
+
+def estimate_tokens(payload: dict) -> int:
+    subset = {k: payload.get(k) for k in ("system", "messages", "tools")}
+    return max(1, len(json.dumps(subset, ensure_ascii=False)) // 4)
+
+
+class TooLarge(ValueError):
+    pass
+
+
+def read_exact(stream, size: int) -> bytes:
+    data = stream.read(size)
+    if len(data) != size:
+        raise ValueError("Incomplete HTTP request")
+    return data
+
+
+def read_body(stream, headers) -> dict:
+    """Support gzip and chunked requests. Cap both wire bytes and decoded bytes."""
+    lengths = headers.get_all("Content-Length", [])
+    transfer = ",".join(headers.get_all("Transfer-Encoding", [])).strip().lower()
+    if transfer:
+        if transfer != "chunked" or lengths:
+            raise ValueError("Invalid transfer encoding")
+        body = bytearray()
+        while True:
+            line = stream.readline(8192)
+            size = line.partition(b";")[0].strip()
+            if not line.endswith(b"\r\n") or not re.fullmatch(rb"[0-9a-fA-F]{1,16}", size):
+                raise ValueError("Invalid chunk header")
+            n = int(size, 16)
+            if n == 0:
+                http.parse_headers(stream)
+                break
+            if len(body) + n > MAX_BODY:
+                raise TooLarge
+            body.extend(read_exact(stream, n))
+            if read_exact(stream, 2) != b"\r\n":
+                raise ValueError("Invalid chunk terminator")
+    else:
+        if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0]):
+            raise ValueError("Missing or invalid Content-Length")
+        n = int(lengths[0])
+        if n > MAX_BODY:
+            raise TooLarge
+        body = read_exact(stream, n)
+
+    encoding = headers.get("Content-Encoding", "identity").lower()
+    if encoding == "gzip":
+        with gzip.GzipFile(fileobj=io.BytesIO(body)) as compressed:
+            body = compressed.read(MAX_BODY + 1)
+        if len(body) > MAX_BODY:
+            raise TooLarge
+    elif encoding != "identity":
+        raise ValueError("Unsupported encoding")
+    return decode(body)
+
+
+def events(upstream):
+    """Read complete SSE records independently of HTTP chunk boundaries."""
+    name = b""
+    data = []
+    size = 0
+    while True:
+        line = upstream.readline(MAX_EVENT + 1)
+        if not line:
+            raise ValueError("Stream ended before message_stop")
+        size += len(line)
+        if size > MAX_EVENT:
+            raise TooLarge
+        line = line.rstrip(b"\r\n")
+        if line:
+            key, _, value = line.partition(b":")
+            if key == b"event":
+                name = value.strip()
+            elif key == b"data":
+                data.append(value.removeprefix(b" "))
             continue
-        if not isinstance(block, dict):
-            parts.append(str(block))
-            continue
-
-        btype = block.get("type", "")
-        if btype == "text":
-            parts.append(str(block.get("text", "")))
-        elif btype == "tool_use":
-            tool_id = block.get("id", "")
-            tool_name = block.get("name", "unknown")
-            tool_input = json.dumps(block.get("input", {}), ensure_ascii=False)
-            warnings.append(
-                f"Flattened tool_use block into text (role={role}, index={idx}, "
-                f"id={tool_id}, name={tool_name})"
-            )
-            parts.append(
-                f"[tool_use id={tool_id} name={tool_name}]\n{tool_input}\n[/tool_use]"
-            )
-        elif btype == "tool_result":
-            tool_use_id = block.get("tool_use_id", "")
-            is_error = bool(block.get("is_error", False))
-            body = _flatten_tool_result_content(block.get("content"))
-            warnings.append(
-                f"Flattened tool_result block into text (role={role}, index={idx}, "
-                f"tool_use_id={tool_use_id}, is_error={is_error})"
-            )
-            err_tag = " is_error=true" if is_error else ""
-            parts.append(
-                f"[tool_result tool_use_id={tool_use_id}{err_tag}]\n{body}\n[/tool_result]"
-            )
-        elif btype in ("thinking", "redacted_thinking"):
-            warnings.append(
-                f"Flattened {btype} block (role={role}, index={idx})"
-            )
-            thinking_text = block.get("thinking") or block.get("data") or ""
-            if thinking_text:
-                parts.append(f"[{btype}]\n{thinking_text}\n[/{btype}]")
+        if data:
+            event = decode(b"\n".join(data))
+            kind = event.get("type")
+            if not isinstance(kind, str) or not re.fullmatch(r"[a-zA-Z0-9_.-]+", kind):
+                raise ValueError("Invalid SSE event")
+            if name and name != kind.encode():
+                raise ValueError("Conflicting SSE event types")
+            yield event
+        elif name:
+            raise ValueError("Missing SSE data")
         else:
-            warnings.append(
-                f"Flattened unsupported content block type={btype!r} (role={role}, index={idx})"
-            )
-            parts.append(f"[{btype or 'block'}] {json.dumps(block, ensure_ascii=False)}")
-
-    return "\n".join(p for p in parts if p)
+            yield None  # Forward comment heartbeats without exposing their contents.
+        name, data, size = b"", [], 0
 
 
-def translate_request(
-    req_body: dict[str, Any], ollama_model: str
-) -> tuple[dict[str, Any], list[str], list[str]]:
-    """Translate an Anthropic /v1/messages JSON body into an Ollama /api/chat body.
-
-    Returns (ollama_payload, dropped_fields, warnings).
-    """
-    warnings: list[str] = []
-    dropped_fields = sorted(k for k in req_body.keys() if k not in HANDLED_FIELDS)
-
-    ollama_messages: list[dict[str, str]] = []
-
-    system_text = _flatten_system(req_body.get("system"), warnings)
-    if system_text:
-        ollama_messages.append({"role": "system", "content": system_text})
-
-    for msg in req_body.get("messages", []) or []:
-        if not isinstance(msg, dict):
-            warnings.append(f"Skipped non-dict message entry: {type(msg).__name__}")
+def validated_events(upstream):
+    """Forward content immediately. Commit the stop reason only on message_stop."""
+    started = False
+    saw_tool = False
+    open_blocks = set()
+    terminal = None
+    for event in events(upstream):
+        if event is None:
+            yield None
             continue
-        role = str(msg.get("role", "user"))
-        if role not in ("user", "assistant", "system"):
-            warnings.append(f"Mapped non-standard role {role!r} to 'user'")
-            role = "user"
-        text = _flatten_content(msg.get("content"), role, warnings)
-        ollama_messages.append({"role": role, "content": text})
-
-    options: dict[str, Any] = {}
-    if isinstance(req_body.get("max_tokens"), int):
-        options["num_predict"] = req_body["max_tokens"]
-    if isinstance(req_body.get("temperature"), (int, float)):
-        options["temperature"] = req_body["temperature"]
-    if isinstance(req_body.get("top_p"), (int, float)):
-        options["top_p"] = req_body["top_p"]
-    if isinstance(req_body.get("top_k"), int):
-        options["top_k"] = req_body["top_k"]
-    if isinstance(req_body.get("stop_sequences"), list) and req_body["stop_sequences"]:
-        options["stop"] = [str(s) for s in req_body["stop_sequences"]]
-
-    ollama_payload: dict[str, Any] = {
-        "model": ollama_model,
-        "messages": ollama_messages,
-        "stream": bool(req_body.get("stream", False)),
-    }
-    if options:
-        ollama_payload["options"] = options
-
-    return ollama_payload, dropped_fields, warnings
-
-
-def _map_stop_reason(done_reason: Any) -> str:
-    if done_reason == "length":
-        return "max_tokens"
-    if done_reason == "stop":
-        return "end_turn"
-    return "end_turn"
-
-
-def _format_sse(event_name: str, payload: dict[str, Any]) -> bytes:
-    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    return f"event: {event_name}\ndata: {data}\n\n".encode("utf-8")
-
-
-def _estimate_tokens(req_body: dict[str, Any]) -> int:
-    """Rough char/4 token estimate for /v1/messages/count_tokens or missing counts."""
-    raw = json.dumps(
-        {
-            "system": req_body.get("system"),
-            "messages": req_body.get("messages"),
-            "tools": req_body.get("tools"),
-        },
-        ensure_ascii=False,
-    )
-    return max(1, len(raw) // 4)
+        kind = event["type"]
+        if kind == "error":
+            yield event if isinstance(event.get("error"), dict) else error("Ollama stream error")
+            return
+        if "error" in event:
+            raise ValueError("Upstream error")
+        if kind == "ping":
+            yield event
+            continue
+        if kind == "message_start":
+            if started or not isinstance(event.get("message"), dict):
+                raise ValueError("Invalid message_start")
+            started = True
+        elif not started:
+            raise ValueError("Missing message_start")
+        elif kind == "message_stop":
+            if terminal is None or open_blocks:
+                raise ValueError("Premature message_stop")
+            yield terminal
+            yield event
+            return
+        elif terminal is not None:
+            raise ValueError("Unexpected event after final message_delta")
+        elif kind in ("content_block_start", "content_block_delta", "content_block_stop"):
+            index = event.get("index")
+            if type(index) is not int or index < 0:
+                raise ValueError("Invalid block index")
+            if kind == "content_block_start":
+                if index in open_blocks or not isinstance(event.get("content_block"), dict):
+                    raise ValueError("Invalid content block")
+                if event["content_block"].get("type") == "tool_use":
+                    saw_tool = True
+                open_blocks.add(index)
+            elif index not in open_blocks:
+                raise ValueError("Missing content_block_start")
+            elif kind == "content_block_stop":
+                open_blocks.remove(index)
+            elif not isinstance(event.get("delta"), dict):
+                raise ValueError("Invalid content block delta")
+        elif kind == "message_delta":
+            delta = event.get("delta")
+            if not isinstance(delta, dict):
+                raise ValueError("Invalid message_delta")
+            if delta.get("stop_reason"):
+                if open_blocks or not isinstance(delta["stop_reason"], str):
+                    raise ValueError("Invalid stop reason or incomplete block")
+                if delta["stop_reason"] == "tool_use" and not saw_tool:
+                    raise ValueError("Missing tool call")
+                terminal = event
+                continue
+        yield event
 
 
-class OllamaShimHandler(http.server.BaseHTTPRequestHandler):
+class ShimHTTPServer(server.ThreadingHTTPServer):
+    def __init__(self, server_address, ollama_url=DEFAULT_OLLAMA_URL,
+                 ollama_model=DEFAULT_OLLAMA_MODEL, log_path=DEFAULT_LOG_PATH,
+                 upstream_timeout=DEFAULT_TIMEOUT):
+        self.endpoint = messages_endpoint(ollama_url)
+        self.ollama_url = self.endpoint.geturl()
+        self.ollama_model = ollama_model
+        if not ollama_model or not ollama_model.strip():
+            raise ValueError("Set OLLAMA_MODEL to an installed model")
+        if not math.isfinite(upstream_timeout) or upstream_timeout <= 0:
+            raise ValueError("Timeout must be positive")
+        self.upstream_timeout = upstream_timeout
+        self.log_path = log_path
+        super().__init__(server_address, OllamaShimHandler)
+
+    def audit(self, **fields):
+        stamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        line = json.dumps({"time": stamp, **fields})
+        with LOG_LOCK:
+            print(line, file=sys.stderr, flush=True)
+            if self.log_path:
+                try:
+                    os.makedirs(os.path.dirname(self.log_path) or ".", exist_ok=True)
+                    with open(self.log_path, "a", encoding="utf-8") as log:
+                        print(line, file=log)
+                except OSError:
+                    print("Cannot append to SHIM_LOG", file=sys.stderr)
+
+
+class OllamaShimHandler(server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "OllamaAnthropicShim/0.1"
+    server_version = "DeClaude/1"
+    timeout = 60
+    response_started = False
 
-    def log_message(self, format: str, *args: Any) -> None:
-        # Suppress default stderr HTTP access log; we write structured entries via log_line().
-        return
+    def end_headers(self):
+        self.response_started = True
+        super().end_headers()
 
-    @property
-    def ollama_url(self) -> str:
-        return getattr(self.server, "ollama_url", DEFAULT_OLLAMA_URL)
+    def log_message(self, format, *args):
+        # The default access log includes raw query strings.
+        pass
 
-    @property
-    def ollama_model(self) -> str:
-        return getattr(self.server, "ollama_model", DEFAULT_OLLAMA_MODEL)
-
-    @property
-    def log_path(self) -> str:
-        return getattr(self.server, "log_path", DEFAULT_LOG_PATH)
-
-    @property
-    def upstream_timeout(self) -> float:
-        return getattr(self.server, "upstream_timeout", DEFAULT_TIMEOUT)
-
-    def _read_json_body(self) -> tuple[dict[str, Any] | None, str | None]:
-        content_length_hdr = self.headers.get("Content-Length")
-        transfer_encoding = (self.headers.get("Transfer-Encoding") or "").lower()
-
-        raw_bytes = b""
-        if "chunked" in transfer_encoding:
-            chunks: list[bytes] = []
-            while True:
-                line = self.rfile.readline()
-                if not line:
-                    break
-                size_str = line.split(b";", 1)[0].strip()
-                if not size_str:
-                    break
-                chunk_size = int(size_str, 16)
-                if chunk_size == 0:
-                    # consume trailing CRLF
-                    self.rfile.readline()
-                    break
-                chunks.append(self.rfile.read(chunk_size))
-                self.rfile.read(2)  # trailing CRLF
-            raw_bytes = b"".join(chunks)
-        elif content_length_hdr is not None:
-            try:
-                length = int(content_length_hdr)
-            except ValueError:
-                return None, f"Invalid Content-Length: {content_length_hdr!r}"
-            raw_bytes = self.rfile.read(length) if length > 0 else b""
-
-        if (self.headers.get("Content-Encoding") or "").lower() == "gzip" and raw_bytes:
-            try:
-                raw_bytes = gzip.decompress(raw_bytes)
-            except OSError as exc:
-                return None, f"Failed to decompress gzip body: {exc}"
-
-        if not raw_bytes:
-            return {}, None
-
-        try:
-            parsed = json.loads(raw_bytes.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            return None, f"Invalid JSON body: {exc}"
-
-        if not isinstance(parsed, dict):
-            return None, "Expected JSON object body"
-        return parsed, None
-
-    def _send_json(self, status: int, payload: dict[str, Any]) -> None:
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    def send_json(self, status, body, retry_after=None):
+        data = encode(body)
+        self.close_connection = True
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
         self.send_header("Connection", "close")
+        if retry_after and "\r" not in retry_after and "\n" not in retry_after:
+            self.send_header("Retry-After", retry_after)
         self.end_headers()
-        self.wfile.write(body)
-        self.wfile.flush()
+        self.wfile.write(data)
 
-    def _send_anthropic_error(
-        self, status: int, error_type: str, message: str
-    ) -> None:
-        self._send_json(
-            status,
-            {
-                "type": "error",
-                "error": {"type": error_type, "message": message},
-            },
-        )
+    def do_GET(self):
+        if self.path.partition("?")[0] in ("/", "/health", "/healthz"):
+            self.send_json(200, {"status": "ok", "ollama_model": self.server.ollama_model,
+                                 "ollama_url": self.server.ollama_url})
+        else:
+            self.send_json(404, error("Unknown endpoint", "not_found_error"))
 
-    def _write_chunk(self, data: bytes) -> None:
-        if not data:
+    def do_POST(self):
+        path = self.path.partition("?")[0]
+        if path not in ("/v1/messages", "/v1/messages/count_tokens"):
+            self.send_json(404, error("Unknown endpoint", "not_found_error"))
             return
-        header = f"{len(data):x}\r\n".encode("ascii")
-        self.wfile.write(header + data + b"\r\n")
-        self.wfile.flush()
-
-    def _end_chunks(self) -> None:
-        self.wfile.write(b"0\r\n\r\n")
-        self.wfile.flush()
-
-    def do_GET(self) -> None:
-        parsed_path = urllib.parse.urlparse(self.path).path
-        log_line(
-            "INFO",
-            f"method=GET path={self.path} model=- input_tokens=0 output_tokens=0 dropped=[]",
-            self.log_path,
-        )
-        if parsed_path in ("/", "/health", "/healthz"):
-            self._send_json(
-                200,
-                {
-                    "status": "ok",
-                    "ollama_url": self.ollama_url,
-                    "ollama_model": self.ollama_model,
-                },
-            )
-            return
-        self._send_anthropic_error(404, "not_found_error", f"Unknown GET path: {parsed_path}")
-
-    def do_POST(self) -> None:
-        parsed_path = urllib.parse.urlparse(self.path).path
-        req_body, err = self._read_json_body()
-        if err is not None or req_body is None:
-            log_line(
-                "WARN",
-                f"method=POST path={self.path} error={err!r} model=- input_tokens=0 output_tokens=0 dropped=[]",
-                self.log_path,
-            )
-            self._send_anthropic_error(400, "invalid_request_error", err or "Bad request")
-            return
-
-        if parsed_path == "/v1/messages/count_tokens":
-            est = _estimate_tokens(req_body)
-            req_model = str(req_body.get("model", ""))
-            log_line(
-                "INFO",
-                f"method=POST path={self.path} req_model={req_model} ollama_model={self.ollama_model} "
-                f"input_tokens={est} output_tokens=0 dropped=[] note=estimated_count_tokens",
-                self.log_path,
-            )
-            self._send_json(200, {"input_tokens": est})
-            return
-
-        if parsed_path != "/v1/messages":
-            log_line(
-                "WARN",
-                f"method=POST path={self.path} req_model={req_body.get('model', '-')} "
-                f"ollama_model={self.ollama_model} input_tokens=0 output_tokens=0 dropped=[] note=unhandled_path",
-                self.log_path,
-            )
-            self._send_anthropic_error(
-                404, "not_found_error", f"Unsupported endpoint: {parsed_path}"
-            )
-            return
-
-        self._handle_messages(req_body)
-
-    def _handle_messages(self, req_body: dict[str, Any]) -> None:
-        req_model = str(req_body.get("model", ""))
-        ollama_model = self.ollama_model
-        is_stream = bool(req_body.get("stream", False))
-
-        ollama_payload, dropped_fields, warnings = translate_request(
-            req_body, ollama_model
-        )
-
-        # Record dropped Anthropic-specific headers if present.
-        if self.headers.get("anthropic-beta"):
-            dropped_fields.append("header:anthropic-beta")
-
-        for warn in warnings:
-            log_line("WARN", f"path={self.path} {warn}", self.log_path)
-
-        req_bytes = json.dumps(ollama_payload, ensure_ascii=False).encode("utf-8")
-        upstream_req = urllib.request.Request(
-            self.ollama_url,
-            data=req_bytes,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-
-        msg_id = f"msg_{uuid.uuid4().hex[:24]}"
-        input_tokens = 0
-        output_tokens = 0
-
         try:
-            with urllib.request.urlopen(
-                upstream_req, timeout=self.upstream_timeout
-            ) as upstream_resp:
-                if is_stream:
-                    input_tokens, output_tokens = self._stream_response(
-                        upstream_resp, msg_id, req_model or ollama_model, req_body
-                    )
-                else:
-                    input_tokens, output_tokens = self._non_stream_response(
-                        upstream_resp, msg_id, req_model or ollama_model, req_body
-                    )
-        except urllib.error.HTTPError as exc:
-            err_body = ""
-            try:
-                err_body = exc.read().decode("utf-8", errors="replace")[:500]
-            except OSError:
-                pass
-            log_line(
-                "ERROR",
-                f"method=POST path={self.path} req_model={req_model} ollama_model={ollama_model} "
-                f"stream={is_stream} status={exc.code} input_tokens=0 output_tokens=0 "
-                f"dropped={dropped_fields} upstream_error={err_body!r}",
-                self.log_path,
-            )
-            self._send_anthropic_error(
-                502,
-                "api_error",
-                f"Upstream Ollama HTTP {exc.code}: {err_body}",
-            )
+            body = read_body(self.rfile, self.headers)
+            if not isinstance(body.get("stream", False), bool):
+                raise ValueError("Expected boolean stream")
+            if not isinstance(body.get("messages"), list):
+                raise ValueError("Expected messages")
+            body["model"] = self.server.ollama_model
+            request = encode(body)
+        except TooLarge:
+            self.send_json(413, error("Request exceeds 32 MiB", "request_too_large"))
             return
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            log_line(
-                "ERROR",
-                f"method=POST path={self.path} req_model={req_model} ollama_model={ollama_model} "
-                f"stream={is_stream} input_tokens=0 output_tokens=0 "
-                f"dropped={dropped_fields} upstream_error={exc!r}",
-                self.log_path,
-            )
-            self._send_anthropic_error(
-                502,
-                "api_error",
-                f"Failed to reach Ollama at {self.ollama_url}: {exc}",
-            )
+        except (ValueError, EOFError, gzip.BadGzipFile, zlib.error, http.HTTPException, RecursionError):
+            self.send_json(400, error("Invalid Messages request", "invalid_request_error"))
             return
 
-        log_line(
-            "INFO",
-            f"method=POST path={self.path} req_model={req_model} ollama_model={ollama_model} "
-            f"stream={is_stream} input_tokens={input_tokens} output_tokens={output_tokens} "
-            f"dropped={dropped_fields}",
-            self.log_path,
-        )
+        if path.endswith("/count_tokens"):
+            self.send_json(200, {"input_tokens": estimate_tokens(body)})
+            return
+        started = time.monotonic()
+        self.stats = {"model": self.server.ollama_model, "stream": body.get("stream", False)}
+        try:
+            self.proxy(request, body.get("stream", False))
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.stats["result"] = "disconnected"
+        finally:
+            self.server.audit(**self.stats, ms=round(1000 * (time.monotonic() - started)))
 
-    def _non_stream_response(
-        self,
-        upstream_resp: Any,
-        msg_id: str,
-        response_model: str,
-        req_body: dict[str, Any],
-    ) -> tuple[int, int]:
-        raw = upstream_resp.read().decode("utf-8", errors="replace")
-        data = json.loads(raw)
-        message_obj = data.get("message") or {}
-        text = str(message_obj.get("content") or "")
-        if not text and message_obj.get("thinking"):
-            text = str(message_obj["thinking"])
-        input_tokens = int(data.get("prompt_eval_count") or _estimate_tokens(req_body))
-        output_tokens = int(data.get("eval_count") or max(1, len(text) // 4))
-        stop_reason = _map_stop_reason(data.get("done_reason"))
+    def proxy(self, request, stream):
+        endpoint = self.server.endpoint
+        transport = http.HTTPSConnection if endpoint.scheme == "https" else http.HTTPConnection
+        # A new connection and a fixed header list avoid redirects, env proxies,
+        # client auth/cookies, hop-by-hop headers and client-controlled routes.
+        headers = {"Content-Type": "application/json", "anthropic-version": "2023-06-01",
+                   "Accept": "text/event-stream" if stream else "application/json"}
+        self.stats["result"] = "upstream_error"
+        try:
+            with closing(transport(endpoint.hostname, endpoint.port,
+                                   timeout=self.server.upstream_timeout)) as conn:
+                conn.request("POST", endpoint.path, body=request, headers=headers)
+                with conn.getresponse() as upstream:
+                    self.stats["upstream_status"] = upstream.status
+                    if 400 <= upstream.status < 600:
+                        raw = upstream.read(65536)
+                        try:
+                            payload = decode(raw)
+                            if payload.get("type") != "error" or not isinstance(payload.get("error"), dict):
+                                raise ValueError
+                        except (ValueError, RecursionError):
+                            payload = error(f"Ollama returned HTTP {upstream.status}")
+                        self.send_json(upstream.status, payload, upstream.getheader("Retry-After"))
+                        return
+                    if upstream.status != 200:
+                        raise ValueError("Unexpected HTTP status")
+                    if stream:
+                        if upstream.headers.get_content_type() != "text/event-stream":
+                            raise ValueError("Expected SSE from Ollama")
+                        self.relay_stream(upstream)
+                        return
+                    raw = upstream.read(MAX_BODY + 1)
+                    if len(raw) > MAX_BODY or upstream.length:
+                        raise ValueError("Oversized or truncated response")
+                    response = decode(raw)
+                    if (response.get("type") != "message" or "error" in response
+                            or not isinstance(response.get("content"), list)
+                            or not isinstance(response.get("stop_reason"), str)
+                            or not response["stop_reason"]):
+                        raise ValueError("Invalid message")
+                    if response["stop_reason"] == "tool_use" and not any(
+                        isinstance(b, dict) and b.get("type") == "tool_use" for b in response["content"]
+                    ):
+                        raise ValueError("Missing tool call")
+                    self.usage(response)
+                    self.send_json(200, response)
+                    self.stats["result"] = "ok"
+        except (http.HTTPException, OSError, ValueError, RecursionError) as exc:
+            if self.response_started:
+                self.stats["result"] = "disconnected"
+            elif isinstance(exc, TimeoutError):
+                self.send_json(504, error("Ollama timed out"))
+            else:
+                self.send_json(502, error("Ollama unavailable or invalid /v1/messages response"))
 
-        response_payload = {
-            "id": msg_id,
-            "type": "message",
-            "role": "assistant",
-            "model": response_model,
-            "content": [{"type": "text", "text": text}],
-            "stop_reason": stop_reason,
-            "stop_sequence": None,
-            "usage": {
-                "input_tokens": input_tokens,
-                "output_tokens": output_tokens,
-            },
-        }
-        self._send_json(200, response_payload)
-        return input_tokens, output_tokens
+    def usage(self, payload):
+        counts = payload.get("usage")
+        if isinstance(counts, dict):
+            for key in ("input_tokens", "output_tokens"):
+                if type(counts.get(key)) is int:
+                    self.stats[key] = counts[key]
 
-    def _stream_response(
-        self,
-        upstream_resp: Any,
-        msg_id: str,
-        response_model: str,
-        req_body: dict[str, Any],
-    ) -> tuple[int, int]:
-        est_input_tokens = _estimate_tokens(req_body)
+    def send_event(self, event):
+        if event is None:
+            record = b": ping\n\n"
+        else:
+            record = b"event: " + event["type"].encode() + b"\ndata: " + encode(event) + b"\n\n"
+        self.wfile.write(b"%x\r\n" % len(record) + record + b"\r\n")
+        self.wfile.flush()
 
+    def relay_stream(self, upstream):
+        self.close_connection = True
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Transfer-Encoding", "chunked")
         self.send_header("Connection", "close")
         self.end_headers()
-
-        # 1. message_start
-        self._write_chunk(
-            _format_sse(
-                "message_start",
-                {
-                    "type": "message_start",
-                    "message": {
-                        "id": msg_id,
-                        "type": "message",
-                        "role": "assistant",
-                        "model": response_model,
-                        "content": [],
-                        "stop_reason": None,
-                        "stop_sequence": None,
-                        "usage": {
-                            "input_tokens": est_input_tokens,
-                            "output_tokens": 0,
-                        },
-                    },
-                },
-            )
-        )
-
-        # 2. content_block_start (text block index 0)
-        self._write_chunk(
-            _format_sse(
-                "content_block_start",
-                {
-                    "type": "content_block_start",
-                    "index": 0,
-                    "content_block": {"type": "text", "text": ""},
-                },
-            )
-        )
-
-        input_tokens = est_input_tokens
-        output_tokens = 0
-        stop_reason = "end_turn"
-        emitted_any_content = False
-        thinking_buf: list[str] = []
-
-        # 3. content_block_delta for each Ollama NDJSON chunk
+        # Once the HTTP status is sent, a failure must be an SSE error.
         try:
-            for raw_line in upstream_resp:
-                line = raw_line.decode("utf-8", errors="replace").strip()
-                if not line:
-                    continue
-                try:
-                    chunk = json.loads(line)
-                except json.JSONDecodeError:
-                    log_line("WARN", f"Skipped malformed Ollama stream line: {line[:200]!r}", self.log_path)
-                    continue
-
-                msg = chunk.get("message") or {}
-                delta_text = msg.get("content") or ""
-                thinking_delta = msg.get("thinking") or ""
-
-                if thinking_delta:
-                    thinking_buf.append(str(thinking_delta))
-
-                if delta_text:
-                    emitted_any_content = True
-                    self._write_chunk(
-                        _format_sse(
-                            "content_block_delta",
-                            {
-                                "type": "content_block_delta",
-                                "index": 0,
-                                "delta": {"type": "text_delta", "text": str(delta_text)},
-                            },
-                        )
-                    )
-
-                if chunk.get("done"):
-                    if chunk.get("prompt_eval_count") is not None:
-                        input_tokens = int(chunk["prompt_eval_count"])
-                    if chunk.get("eval_count") is not None:
-                        output_tokens = int(chunk["eval_count"])
-                    stop_reason = _map_stop_reason(chunk.get("done_reason"))
-                    break
-        except (OSError, TimeoutError) as exc:
-            log_line("ERROR", f"Mid-stream Ollama error: {exc!r}", self.log_path)
-            try:
-                self._write_chunk(
-                    _format_sse(
-                        "error",
-                        {
-                            "type": "error",
-                            "error": {
-                                "type": "api_error",
-                                "message": f"Upstream Ollama stream interrupted: {exc}",
-                            },
-                        },
-                    )
-                )
-                self._end_chunks()
-            except OSError:
-                pass
-            return input_tokens, output_tokens
-
-        # Fallback if model emitted only thinking tokens with empty content
-        if not emitted_any_content and thinking_buf:
-            fallback_text = "".join(thinking_buf)
-            self._write_chunk(
-                _format_sse(
-                    "content_block_delta",
-                    {
-                        "type": "content_block_delta",
-                        "index": 0,
-                        "delta": {"type": "text_delta", "text": fallback_text},
-                    },
-                )
-            )
-            if output_tokens == 0:
-                output_tokens = max(1, len(fallback_text) // 4)
-
-        # 4. content_block_stop
-        self._write_chunk(
-            _format_sse(
-                "content_block_stop",
-                {"type": "content_block_stop", "index": 0},
-            )
-        )
-
-        # 5. message_delta
-        self._write_chunk(
-            _format_sse(
-                "message_delta",
-                {
-                    "type": "message_delta",
-                    "delta": {"stop_reason": stop_reason, "stop_sequence": None},
-                    "usage": {"output_tokens": output_tokens},
-                },
-            )
-        )
-
-        # 6. message_stop
-        self._write_chunk(
-            _format_sse("message_stop", {"type": "message_stop"})
-        )
-        self._end_chunks()
-        return input_tokens, output_tokens
+            for event in validated_events(upstream):
+                if event:
+                    if event["type"] == "message_start":
+                        self.usage(event["message"])
+                    elif event["type"] == "message_delta":
+                        self.usage(event)
+                    elif event["type"] == "message_stop":
+                        self.stats["result"] = "ok"
+                self.send_event(event)
+        except (http.HTTPException, OSError, ValueError, RecursionError):
+            self.send_event(error("Invalid or interrupted Ollama stream"))
+        self.wfile.write(b"0\r\n\r\n")
 
 
-class ShimHTTPServer(http.server.ThreadingHTTPServer):
-    allow_reuse_address = True
-
-    def __init__(
-        self,
-        server_address: tuple[str, int],
-        ollama_url: str = DEFAULT_OLLAMA_URL,
-        ollama_model: str = DEFAULT_OLLAMA_MODEL,
-        log_path: str = DEFAULT_LOG_PATH,
-        upstream_timeout: float = DEFAULT_TIMEOUT,
-    ) -> None:
-        super().__init__(server_address, OllamaShimHandler)
-        self.ollama_url = ollama_url
-        self.ollama_model = ollama_model
-        self.log_path = log_path
-        self.upstream_timeout = upstream_timeout
-
-
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Anthropic Messages API to Ollama /api/chat translation shim"
-    )
-    parser.add_argument(
-        "port",
-        nargs="?",
-        type=int,
-        default=DEFAULT_PORT,
-        help=f"Listen port (default: {DEFAULT_PORT})",
-    )
-    parser.add_argument(
-        "-b",
-        "--bind",
-        default=DEFAULT_HOST,
-        help=f"Bind address (default: {DEFAULT_HOST})",
-    )
-    parser.add_argument(
-        "--ollama-url",
-        default=DEFAULT_OLLAMA_URL,
-        help=f"Upstream Ollama /api/chat URL (default: {DEFAULT_OLLAMA_URL})",
-    )
-    parser.add_argument(
-        "--model",
-        default=DEFAULT_OLLAMA_MODEL,
-        help=f"Ollama model name (default: {DEFAULT_OLLAMA_MODEL})",
-    )
-    parser.add_argument(
-        "--log",
-        default=DEFAULT_LOG_PATH,
-        help=f"Log file path (default: {DEFAULT_LOG_PATH})",
-    )
-    return parser.parse_args(argv)
-
-
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    server = ShimHTTPServer(
-        (args.bind, args.port),
-        ollama_url=args.ollama_url,
-        ollama_model=args.model,
-        log_path=args.log,
-    )
-    log_line(
-        "INFO",
-        f"Starting Ollama shim on http://{args.bind}:{args.port} -> "
-        f"{args.ollama_url} (model={args.model}, log={args.log})",
-        args.log,
-    )
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser.add_argument("port", nargs="?", type=int, default=DEFAULT_PORT, help="Listen port")
+    parser.add_argument("-b", "--bind", default=DEFAULT_HOST, help="Bind address")
+    parser.add_argument("--ollama-url", default=DEFAULT_OLLAMA_URL, help="Ollama server URL")
+    parser.add_argument("--model", default=DEFAULT_OLLAMA_MODEL, help="Pinned Ollama model")
+    parser.add_argument("--log", default=DEFAULT_LOG_PATH, help="Optional JSONL log path")
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="Socket timeout in seconds")
+    args = parser.parse_args(argv)
     try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        log_line("INFO", "Shutting down Ollama shim (KeyboardInterrupt)", args.log)
-    finally:
-        server.server_close()
-    return 0
+        instance = ShimHTTPServer((args.bind, args.port), args.ollama_url,
+                                  args.model, args.log, args.timeout)
+    except (ValueError, OSError, OverflowError) as exc:
+        parser.error(str(exc))
+    with instance:
+        instance.audit(listen=instance.server_address, model=instance.ollama_model,
+                       upstream=instance.ollama_url)
+        try:
+            instance.serve_forever()
+        except KeyboardInterrupt:
+            pass
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

@@ -170,7 +170,10 @@ Filtered from `/workspace/hn/re/02_hosts.txt` by removing malformed string-extra
 
 ---
 
-## 4. Shim Capabilities & Limitations (`/workspace/hn/re/ollama_shim.py`)
+## 4. Historical shim at commit `6a1baf4`
+
+The notes below describe the original translator. See [the gateway README](README.md)
+for the current native Messages implementation, startup commands and tests.
 
 ### What the Shim Supports
 - **Stdlib-only Python 3 HTTP/1.1 multi-threaded server** (`http.server.ThreadingHTTPServer`), runnable directly (`python3 /workspace/hn/re/ollama_shim.py`) or `python3 -m http.server`-style (`python3 -m ollama_shim [port] [--bind 0.0.0.0]`), listening on `0.0.0.0:8790` by default.

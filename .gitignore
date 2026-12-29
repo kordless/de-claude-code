@@ -1,0 +1,6 @@
+# nemesis8 local Lume index & session transcripts
+.nemesis8/
+.lumeignore
+.lume-index/
+__pycache__/
+*.pyc

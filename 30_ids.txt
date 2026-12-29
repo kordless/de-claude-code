@@ -1,0 +1,28 @@
+=== /"[a-zA-Z_]*(?:device|machine|install|hardware|host|user)[a-zA-Z_]*(?:_?[Ii]d|_?[Gg]uid|_?[Uu]uid|_?[Hh]ash|_?[Kk]ey)"/  (1 unique)
+  "user_id"
+
+=== /\b(?:machineGuid|machineId|deviceId|installId|installationId|hardwareId|hostId|userId|distinctId|distinct_id|anonymousId|device_id|machine_id|install_id|hardware_id|host_id|user_id|session_id|organization_uuid|userID|accountUuid)\b/  (5 unique)
+  accountUuid
+  deviceId
+  device_id
+  session_id
+  user_id
+
+=== /\b(?:MachineGuid|MachineId|MachineName)\b/  (0 unique)
+
+=== /SOFTWARE\\Microsoft\\Cryptography/  (0 unique)
+
+=== //etc/machine-id/  (1 unique)
+  /etc/machine-id
+
+=== //var/lib/dbus/machine-id/  (1 unique)
+  /var/lib/dbus/machine-id
+
+=== /\b(?:wmic|Get-WmiObject|Win32_ComputerSystemProduct|Win32_OperatingSystem|ioreg|IOPlatformUUID|dmidecode)\b/  (2 unique)
+  IOPlatformUUID
+  wmic
+
+=== /\bos\.(?:hostname|userInfo|platform|release|arch|cpus|totalmem|networkInterfaces|homedir|type)\b/  (0 unique)
+
+=== /\bprocess\.env\.(?:USERNAME|USER|LOGNAME|HOSTNAME|COMPUTERNAME)\b/  (0 unique)
+

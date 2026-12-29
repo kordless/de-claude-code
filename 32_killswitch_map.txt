@@ -1,0 +1,126 @@
+
+### CLAUDE_CODE_DISABLE_1M_CONTEXT  (2 lines, 0 telemetry-adjacent)
+  Your organization's default () applies on restartYour organization's default model isn't available in this build, so the standard default (1M context is turned off here (CLAUDE_CODE_DISABLE_1M_CONTEXT is set), so '1M context is turned off (CLAUDE_CODE_DISABLE_1M_CONTEXT is set), so 'T
+  Your organization's default () applies on restartYour organization's default model isn't available in this build, so the standard default (1M context is turned off here (CLAUDE_CODE_DISABLE_1M_CONTEXT is set), so '1M context is turned off (CLAUDE_CODE_DISABLE_1M_CONTEXT is set), so 'T
+
+### CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES  (1 lines, 1 telemetry-adjacent)
+   results can hold page text. host-worded ask not forwarded:projectsOwnerRowsForwarding: no rows credited, parent transcript unreadable: select_failedno_passspawner_not_judged branch or label Note: the worktree you were started in was already given ): the server could not accept the request as shapedinitTaskOutputAsSymlink failed (tengu_snug_balloon$vtengu_concurrent_shoretengu_peppy_pearltengu_whi
+
+### CLAUDE_CODE_DISABLE_AGENT_VIEW  (1 lines, 0 telemetry-adjacent)
+  Disable inline shell execution in skills and custom slash commands from user, project, or plugin sources. Commands are replaced with a placeholder instead of being run.Disable agent view (`claude agents`, `--bg`, /background, the on-demand daemon). Typically set in managed settings. Equivalent to CLAUDE_CODE_DISABLE_AGENT_VIEW=1.
+
+### CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN  (2 lines, 2 telemetry-adjacent)
+  You took your message back. It wasn't sent to the cloud session.interrupted before the conversation was swappedplugin-engine-range-attribution-projecttengu_linear_sparkleScheduled tasks saved in the folder this session started in won't run, because the session is in restricted or safe mode. They stay saved. If you trust this folder, start a normal session there to run them.tengu_woolly_blanketfull
+  Screen reader mode always uses the classic renderer.Run /restart to switch to the  renderer will apply to sessions started directly with `claude`. renderer, also unset CLAUDE_CODE_NO_FLICKER and CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN, then open Claude Code again.tengu_tui_commandsame_sessionAlready using the Nothing was sent: this session's sign-in was replaced by one for a different or unknown orga
+
+### CLAUDE_CODE_DISABLE_ARTIFACT  (1 lines, 1 telemetry-adjacent)
+  & no_setupadmin_unreadnot_bypassmay_be_staff/run/.containerenvtengu_glittery_puppytengu_serene_neumannpypi.python.orgregistry.npm.taobao.orgregistry.npmmirror.commirrors.aliyun.comstatic.crates.iopypi.tuna.tsinghua.edu.cn(?:\[[^\]\n]{0,100}\]){0,4}["']?\]?[ \t]{0,20}(?:=>|[=:])[ \t]{0,20}[\["' ]{0,8}registry.yarnpkg.com(?:os|simulator)[\d.]{0,12}\b^(?:(?:\w+=(?:"[^"]*"|'[^']*'|[^\s"'])*|sudo|time|
+
+### CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD  (1 lines, 1 telemetry-adjacent)
+  binary event-stream format must be passed through unmodified. Set CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD=1 to suppress this check while the gateway is being fixed. bytesTotal= idleDeadlineMs=[byte-watchdog] aborting: late=ms errored=ms late= bodyReadPending=ms (sleep/suspend)tengu_byte_watchdog_fired_latecli_byte_watchdog_fired[byte-watchdog] firing: idle=<opaque>Your login expired, so not
+
+### CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP  (1 lines, 0 telemetry-adjacent)
+  A comment was sent to you while you were working. If you are partway through a change that an earlier comment asked for, first finish and save it and reply to that comment, unless the person has since changed, withdrawn or stopped it. Then handle the comments just sent to you together, in as few saves as you can, and post one reply in each of their threads.Claude Code can't be sure it read this co
+
+### CLAUDE_CODE_DISABLE_BUNDLED_SKILLS  (3 lines, 1 telemetry-adjacent)
+   done & andWaiting for background work to finish^(?:(?:\*\*)?[1-9]\d* (?:agent|cron|task|fork|job|worker|PR|check)s? (?:in flight|remaining|active|still (?:running|working)|pending|running|launched)\b|(?:Continuous )?(?:[Ll]oop|[Cc]rons?|[Bb]abysit) (?:active|healthy|continuing|running|will keep|continues)\b|Waiting for (?:the )?(?:agent|cron|task|fork|worker|job|remaining|them)s?\b|Agents? will r
+
+### CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS  (7 lines, 4 telemetry-adjacent)
+  ultrareview_launch: args must be a string and confirm a boolean(error detail withheld)-90771f1e0001Dropping malformed user frame: content must be a string or an array of block objectsplugins_reload_not_yet_seenmcp_read_resource is not available on this connectionowner_account_onlycli_worker_goodbye_skipped_held_messagewaiting_for_agentssdkMcpServers and webSearchIsolationExemptMcpServers must be a
+  ultrareview_launch: args must be a string and confirm a boolean(error detail withheld)-90771f1e0001Dropping malformed user frame: content must be a string or an array of block objectsplugins_reload_not_yet_seenmcp_read_resource is not available on this connectionowner_account_onlycli_worker_goodbye_skipped_held_messagewaiting_for_agentssdkMcpServers and webSearchIsolationExemptMcpServers must be a
+  ultrareview_launch: args must be a string and confirm a boolean(error detail withheld)-90771f1e0001Dropping malformed user frame: content must be a string or an array of block objectsplugins_reload_not_yet_seenmcp_read_resource is not available on this connectionowner_account_onlycli_worker_goodbye_skipped_held_messagewaiting_for_agentssdkMcpServers and webSearchIsolationExemptMcpServers must be a
+  a link is broken or names a network path for links into .git: ' is reserved for official Anthropic marketplaces, which follow a branch or tag. Remove `ref`, or use a branch or tag./git/ref/heads/, set as this marketplace's `ref`, as a commit id here. Check that the id has the right length for this repository (40 or 64 digits).Refusing to use commit `, which this marketplace follows, does not hold 
+
+### CLAUDE_CODE_DISABLE_HTTPS_AGENT_KEEPING  (3 lines, 3 telemetry-adjacent)
+  })GOOGLE_OAUTH_ACCESS_TOKENLEIN_HOMEHELM_REGISTRY_CONFIGCLOUDSDK_ROOT_DIRGLOBIGNORECould not convert public key from PEM; PEM header type is not "PUBLIC KEY" or "RSA PUBLIC KEY".^(?:INPUT_)?BUNDLE_(?!(?:BUILD|LOCAL|MIRROR|PATH|WITH|WITHOUT|CACHE|DISABLE|IGNORE|ONLY)__(?!(?:[A-Za-z0-9]+(?:___[A-Za-z0-9]+)*__)+[A-Za-z]{2,}$))\w*__BUNDLE_APP_CONFIGARTIFACTS_CREDENTIALPROVIDER_ACCESSTOKENYARN_NPM_PUBL
+   days old.  messageChars= tool validation error: code=ValidateInputErrorwith foldersmatching the path against its rules took too long[remote-tools] served-context screens dropped rules  (in its worktree it replaces tengu_memdir_prefetch_collected[3P telemetry] A flush stopped waiting for the collector road; records still on it are droppedConcurrent export limit reachedOTLP request body chunk is no
+   days old.  messageChars= tool validation error: code=ValidateInputErrorwith foldersmatching the path against its rules took too long[remote-tools] served-context screens dropped rules  (in its worktree it replaces tengu_memdir_prefetch_collected[3P telemetry] A flush stopped waiting for the collector road; records still on it are droppedConcurrent export limit reachedOTLP request body chunk is no
+
+### CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP  (2 lines, 1 telemetry-adjacent)
+          const n = _min(length, An earlier Yes doesn't cover this folder, so its allow rules, project plugins and agent hooks are off. If you trust it, run claude here once and accept the trust prompt.Error: --cloud <session_id> does not support --output-format stream-jsonError: failed to send message to cloud session Error: non-interactive --cloud <session_id> requires a prompt (positional or stdi
+
+### CLAUDE_CODE_DISABLE_NESTED_SESSION_ID  (1 lines, 1 telemetry-adjacent)
+  !binary_save_in_memoryMost efficient for simpler tasksmemory_indexes_soonermemory_folder_askcompact_classifier_overflowtengu_teleport_to_cloudsend_now_move_skips_queued_calls.epsmcp__claude-device__lcl-claude-for-chrome-tengu_curried_trinket<unc>[\\/]?[^"'\n]*(?:['"](?=[^\s"',;:)\]}])[^"'\n]*)*permission_cloud_browser_checkmigration_legacy_opus_to_currentteleport_git_bundle_from_outside_repository
+
+### CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC  (24 lines, 24 telemetry-adjacent)
+  opaque-link-textERR_SYMLINK_TO_NETWORK_PATHtengu_atomic_currybot_protected_tengu_cosmic_penguin(?!\t)[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\u2028\u2029\u{ad}\u{34f}\u{61c}\u{115f}-\u{1160}\u{17b4}-\u{17b5}\u{180b}-\u{180f}\u{200b}-\u{200f}\u{202a}-\u{202e}\u{2060}-\u{206f}\u{3164}\u{fe00}-\u{fe0f}\u{feff}\u{ffa0}\u{fff0}-\u{fffb}\u{1107f}\u{13430}-\u{1343f}\u{16fe4}\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\
+  </system-reminder>.ml.pl.edn.rake.sbt/1.0/credentials.sbt\.exs?$.asciidoc.scala.f.latex.rbuild.gradle.kts.ex.gqlclaude.ps1.f90profiles.cljThe server process behind this session stopped while you worked, and you have now been resumed automatically. Continue your task from where you stopped. If you had already finished, give your final report again in full.*.cfg.patch.dart.makefileactivate.fish*.tom
+  needs --transport http and --port does not dial while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is setdoes not dial under a provider other than Anthropicneeds one line of JSON on standard input, which must be a pipe: "v": 1, "session_id", "session_token", and "api_base_url" set to the https origin of an Anthropic hostbot_protected_tengu_amber_ploverPermission update: dropped .claude session Edit al
+  is not among the user's skills that this session lists right nowdo not propose it: make the change in your copy of its folder and send the whole package again.tengu_jiggly_coraltengu_goal_proposal_availableset a session goal condition, asking the user first (set_goal)6aecede3-b222-5cd7-a7ce-d0028188591cpause the session goal when blocked (pause_goal)a238ca26-ae88-5f1b-a5bd-18a784587fe2b6a64ea3-8b1
+  is not among the user's skills that this session lists right nowdo not propose it: make the change in your copy of its folder and send the whole package again.tengu_jiggly_coraltengu_goal_proposal_availableset a session goal condition, asking the user first (set_goal)6aecede3-b222-5cd7-a7ce-d0028188591cpause the session goal when blocked (pause_goal)a238ca26-ae88-5f1b-a5bd-18a784587fe2b6a64ea3-8b1
+   features that must check it first (Remote Control, cloud sessions, /feedback has been disabled via the DISABLE_BUG_COMMAND environment variable has been disabled via the CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC environment variable has been disabled via the DISABLE_FEEDBACK_COMMAND environment variableUse case: noneUse case: automaticUse case: ontoggle-tasksUltracode  on--index-version=2 
+
+### CLAUDE_CODE_DISABLE_SELF_NAMED_CERT_DROP  (3 lines, 0 telemetry-adjacent)
+  CN=Apple Root CACA certs: CLAUDE_CODE_DISABLE_SELF_NAMED_CERT_DROP is set: a certificate whose subject and issuer names match stays, whoever signed itCN=Apple Root CA - G3
+  Content-Disposition: form-data; name="file"; filename="GAMMALN.PRECISECA certs: Could not check whether a certificate in the store issued one of the cross-certificates that loop in the system store; that cross-certificate's issuer then counts as present, so a certificate error will not say that its root is missing: selfNamed:, handed on only the certificate blocks that were checked: dropped text o
+  , and no CA that chains to a root in the CA list signed it. If another root certificate of the same CA signed it, this one stays once this list holds that root certificate too. Only the lists for Claude Code's own connections take certificates from the NODE_EXTRA_CA_CERTS file. If you add that root and connections still fail, take it out again: while this list holds it, the variable below changes 
+
+### CLAUDE_CODE_DISABLE_SHIP  (2 lines, 0 telemetry-adjacent)
+  edit the name: line in rename workflow "Not loaded: The agent search didn't finish.workflow-name If you changed it yourself, rename are the names of , because /steward is set to off in skillOverrides. Remove that entry from your settings or this project's, then run  isn't loaded, because Claude Code has a built-in command of that name. To use the custom one, rename it, then restart Claude Code. To
+  In that same message, even if there are no findings, ask one more thing, last and as a question of its own: whether you should `, so `args: ", because you haven't allowed this server yet. To allow it, run Edit nothing.no_wakeup_toolnothing would ask ( with that pull request., so it can't tell whether anything that a check-in relies on has changedI didn't push anything or open a pull request. The m
+
+### CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK  (1 lines, 1 telemetry-adjacent)
+  autocompact: circuit breaker tripped after tengu_auto_compact_circuit_breaker (reactive path)autocompact: compacted because the classifier's request was too longautocompact: compaction for a too-long classifier request: outside_storetengu_mighty_cloverprecomputed compact: rehydrate rejected (tengu_precomputed_compact_rehydrate_rejectedprecomputed compact: persisted (tengu_precomputed_compact_persi
+
+### CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT  (1 lines, 1 telemetry-adjacent)
+          !(typeof blur === 'number' && blur >= 0 && blur <= set CLAUDE_CODE_MAX_CONTEXT_TOKENS to its real windowClaude Code doesn't recognize the model "". Did you mean " tokens. Update Claude Code, or see  tokens (the context window it assumes)", so it assumes a context window of ; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.\\(.)|'([^']*
+
+### CLAUDE_CODE_DISABLE_WEB_FETCH  (1 lines, 1 telemetry-adjacent)
+  - ". The URL provided could not be parsed.Error: Invalid URL "WebFetch is off until Claude Code restarts: the API restricts it for an organization signed in here.WebFetch is turned off by CLAUDE_CODE_DISABLE_WEB_FETCH.^(?:[\w+]+:\/\/)?([\w.*:[\]-]*[\w.*\]-])(?:[/?#]|$)tengu_web_fetch_againtengu_velvet_cairn of this page's  Carry on without this page and say that it could not be read. If another tr
+
+### CLAUDE_CODE_DISABLE_WORKFLOWS  (5 lines, 5 telemetry-adjacent)
+              ResourceUrl = "Set-ItemPropertybot_protected_tengu_snoopy_zephyrhttps://clau.de/wrap-upUtility Processtengu_juniper_washboarddockerdcli_call_of_a_row_not_the_models- Agent threads always have their cwd reset between bash calls, as a result please only use absolute file paths.cargo-fmtDisable the Workflows feature. Code Review on pull requests and /ultrareview run in Anthropic's cloud a
+              ResourceUrl = "Set-ItemPropertybot_protected_tengu_snoopy_zephyrhttps://clau.de/wrap-upUtility Processtengu_juniper_washboarddockerdcli_call_of_a_row_not_the_models- Agent threads always have their cwd reset between bash calls, as a result please only use absolute file paths.cargo-fmtDisable the Workflows feature. Code Review on pull requests and /ultrareview run in Anthropic's cloud a
+   /workflows to see which agents failedClaude can resume it (A line of the journal of workflow run This workflow run hides its script, and this process has no record of starting it, so it will not resume it. Start a new run without resumeFromRunId.unsaved_limittengu_workflow_completedworkflow-result-workflow journal: a hidden run's mark was not written: a hidden workflow run's mark was not writtenw
+   /workflows to see which agents failedClaude can resume it (A line of the journal of workflow run This workflow run hides its script, and this process has no record of starting it, so it will not resume it. Start a new run without resumeFromRunId.unsaved_limittengu_workflow_completedworkflow-result-workflow journal: a hidden run's mark was not written: a hidden workflow run's mark was not writtenw
+   /workflows to see which agents failedClaude can resume it (A line of the journal of workflow run This workflow run hides its script, and this process has no record of starting it, so it will not resume it. Start a new run without resumeFromRunId.unsaved_limittengu_workflow_completedworkflow-result-workflow journal: a hidden run's mark was not written: a hidden workflow run's mark was not writtenw
+
+### CLAUDE_CODE_ENABLE_APPEND_SUBAGENT_PROMPT  (2 lines, 0 telemetry-adjacent)
+  Append a system prompt to every Task-tool subagent's system prompt, propagated to nested subagents (only works with --print). Implies CLAUDE_CODE_ENABLE_APPEND_SUBAGENT_PROMPT=1.When resuming, create a new session ID instead of reusing the original (use with --resume or --continue)Create a tmux session for the worktree (requires --worktree). Uses iTerm2 native panes when available; use --tmux=clas
+  @internal The host quit or updated while it served this request and wants the same connection back: the helper takes it up again or does not start, and never links. Absent or false is a start that links.@internal The Agent SDK's version, sent on the Desktop app's launches. Claude Code reads it where a launcher dropped CLAUDE_AGENT_SDK_VERSION. First-attached-client-wins.Custom workflow body for th
+
+### CLAUDE_CODE_ENABLE_CFC  (3 lines, 1 telemetry-adjacent)
+  Tool calls so far: tengu_shimmering_fireflyManaged settings block the model that the host holds this session on cache mark(s) dropped, prompt caching is off for ' held to 'sideQuery: a 401 under an SDK host: sending the request once more in sideQuery (sideQuery: OAuth refresh after This request would go to a model that is not allowedtengu_oauth_401_sidequery_recoveredconn_errHTTP 503 with no tengu
+
+### CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR  (1 lines, 1 telemetry-adjacent)
+  forked_skill_scoping_unpersistableforked_skill_scoping_write_failedforked_skill_depth_capforked_skill_live_duplicateskill_startFailed to write forked-skill scoping sidecar: Plugin path not found: git access refusedits files are not in its marketplace's repositoryeval: stub publish manifest invalidmarketplace not availableunmet dependencytengu_keen_gardentengu_gentle_doorsteptengu_brisk_porchtengu_
+
+### CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL  (1 lines, 1 telemetry-adjacent)
+  tengu_jolly_sunrise{minutes}{count}tengu_brisk_ladlewriting_cut_record_threwtengu_tool_result_clearing_after_idle_cutTR4NZQsAzg^A(\d{3})(?:GCM|CBC-HS(\d{3}))$advisor_unranked_base_warning[AdvisorTool] Skipping advisor - base model  does not support advisor' has no advisor rank in the model catalog. Switch to a public model alias (opus, sonnet, fable) or set CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_
+
+### CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY  (1 lines, 1 telemetry-adjacent)
+  plugins could not be loaded (refused until the folder is trustedfunction hooks error (message not reported: it may contain plugin details)^cc-plugin-buddy[.@]cc-plugin-keep-awakecc-plugin-example-promptscc-plugin-promos registeredcc-plugin-title-markcc-plugin-plan@builtincc-plugin-verbs: engine.create failedplugin-dir watch: watching ; folders of plugins +refs/heads/*:refs/remotes/origin/*first_an
+
+### CLAUDE_CODE_ENABLE_PROXY_AUTH_HELPER  (1 lines, 0 telemetry-adjacent)
+  Content-Length: client closed before the upstream connection was readyClientGoneErrorthe upstream proxy URL must be http:// or https://] note: the upstream proxy URL carries user:password credentials; they are replaced by the minted Proxy-Authorization value on every request to the upstream proxy[runner:egress-proxy] note: CLAUDE_CODE_ENABLE_PROXY_AUTH_HELPER is set on the runner; it is cleared fo
+
+### CLAUDE_CODE_ENABLE_TELEMETRY  (2 lines, 2 telemetry-adjacent)
+  Failed to add plugin Skipping --settings-enabled  is missing, empty or lacks its packages; left to a later startSkipping the enabled-plugins sync: installed_plugins.json holds what this build cannot read, so it is left as it is[Sandbox Linux] Cleaned up the empty-directory mount source:  though policy no longer requires them: removing them needs plugin-directory-bindings.json in the plugins folder
+  3. Disable OpenTelemetry by unsetting CLAUDE_CODE_ENABLE_TELEMETRY env var
+
+### DISABLE_AUTOUPDATER  (2 lines, 0 telemetry-adjacent)
+   cached, but Logs: journalctl service: systemd has no agent-proxy service, for the system or for you (this user cannot read it)  run as root: not checked: the proxy runs as ; run status as run as root: service EnvironmentFile:   other cached versions:   agent proxy key: not checked:   PATH: no claude on this login's PATH, so update this one by its full path: this process's environment or your Clau
+   cached, but Logs: journalctl service: systemd has no agent-proxy service, for the system or for you (this user cannot read it)  run as root: not checked: the proxy runs as ; run status as run as root: service EnvironmentFile:   other cached versions:   agent proxy key: not checked:   PATH: no claude on this login's PATH, so update this one by its full path: this process's environment or your Clau
+
+### DISABLE_AUTO_COMPACT  (1 lines, 0 telemetry-adjacent)
+  Whether auto-compact is enabled on the worker (autoCompactEnabled setting + DISABLE_AUTO_COMPACT / DISABLE_COMPACT env; DISABLE_COMPACT also disables manual /compact).
+
+### DISABLE_BUG_COMMAND  (1 lines, 1 telemetry-adjacent)
+   features that must check it first (Remote Control, cloud sessions, /feedback has been disabled via the DISABLE_BUG_COMMAND environment variable has been disabled via the CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC environment variable has been disabled via the DISABLE_FEEDBACK_COMMAND environment variableUse case: noneUse case: automaticUse case: ontoggle-tasksUltracode  on--index-version=2 
+
+### DISABLE_COMPACT  (3 lines, 1 telemetry-adjacent)
+  Validating local marketplaceSkipping refresh for settings-sourced marketplace 'Plugin directory marketplace refresh blocked by organization policy' not found. Available marketplaces: Marketplace refresh failed with Official marketplace GCS failed; falling back to gitRefreshing tools for a tools/list_changed notification received before this handler was registeredRefreshing plugin list from claude.
+
+### DISABLE_FEEDBACK_COMMAND  (1 lines, 1 telemetry-adjacent)
+   features that must check it first (Remote Control, cloud sessions, /feedback has been disabled via the DISABLE_BUG_COMMAND environment variable has been disabled via the CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC environment variable has been disabled via the DISABLE_FEEDBACK_COMMAND environment variableUse case: noneUse case: automaticUse case: ontoggle-tasksUltracode  on--index-version=2 
+
+### DISABLE_L9  (1 lines, 0 telemetry-adjacent)
+  DISABLE_L9\7
+
+### DISABLE_PAGE_SKIPPING  (1 lines, 0 telemetry-adjacent)
+  claudecode/pushTargetdocker-initfable_identitycopy into index.lock[[ -n ${ZSH_VERSION:-} || -n ${ZSH_EVAL_CONTEXT:-} ]]MiniBrowser A skill with any other file new, changed or removed goes to them instead as a packaged `.skill` file of its whole folder, with every file it should keep, sent with the `^[ \t]*(?:sudo[ \t]+)?git[ \t]+(?:checkout|switch|stash|pull|merge|rebase|reset|restore|clean|cherry
+
+### DISABLE_TELEMETRY  (3 lines, 3 telemetry-adjacent)
+    work in this directory./Library/Developer/CommandLineTools/usr/bin/usr/local/cuda/version.jsonxcodescarthage/proc/driver/nvidia/versionVIProductVersionandroid-sdkcuda@[bridge:host-profile] could not read BridgeFatalError: retry after enrollment also got untrusted_device: 403 untrusted_device, enrolling this computer and retrying: Token refresh failed: Retry after refresh also got 401: Token refr
+   now? (Y/n) Settings couldn't be written.This computer's sign-in has ended. Sign in again to go on. For another account, add Code runs under an account of its own here, and saves thereYour saved environment variables couldn't be read. Run the same line in a terminal and press r.Remote control could not be started from here.This needs telemetry on. Unset DISABLE_TELEMETRY, DO_NOT_TRACK and CLAUDE_C
+   To end this: if several hosts share this home, first get every host to version 2.1.358 or later, since an older one can write a moved .config.json back. Then stop your Claude processes on every host, move aside the one you do not want, and start none until no host lists it.from a repository's settings Claude Desktop takes only haiku, sonnet or opus, or a full model ID of those families when those
