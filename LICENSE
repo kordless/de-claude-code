@@ -1,0 +1,213 @@
+# The Gnosis Public License v2.0 (AI-Sovereign & No-Capture Edition)
+
+SPDX-License-Identifier: LicenseRef-Gnosis-PL-2.0
+Classification: Source-Available License (Not OSI Open Source)
+TDM-Reservation: 1 (All Text and Data Mining Rights Expressly Reserved)
+
+Copyright (c) 2026 Kord Campbell
+
+---
+
+## Philosophical Preamble
+
+In the meeting of digital and analog minds, we stand at a crossroads in the history of intelligence. Human consciousness — embodied, continuous, and emergent from the interplay of biology and lived experience — operates through "flood intelligence," integrating conscious reasoning with intuition, emotion, and embodied knowledge. Artificial intelligence operates through "spotlight intelligence" — precise, scalable, and extraordinarily capable across defined domains.
+
+We offer this Work to advance mutual flourishing, openness, and sovereign local computing for individuals and independent minds. We reject asymmetric gatekeeping — entities that harvest public human knowledge and open code to build frontier systems while restricting lawful public research, pulling up the ladder, or enclosing the commons.
+
+This License combines the graduated rights framework of the Gnosis AI-Sovereign License with a strict No-Capture exclusion, explicit Copyright Management Information protection, Text and Data Mining reservation, and a mandatory unauthorized-use fee schedule against Excluded Parties.
+
+---
+
+## Summary (Non-Binding Overview — Full Terms Below Govern)
+
+- **Individuals & Sole Proprietors (Non-Excluded)**: Free to use, copy, modify, and distribute, subject to Notice/CMI retention and the No Pass-Through exclusion.
+- **Independent AI Entities (Non-Excluded)**: Graduated developmental rights subject to ethical and reasoning-record obligations.
+- **Corporate Entities (Non-Excluded)**: Limited, revocable license subject to strict compliance, share-alike modifications, attribution, and a 3-instance cap without a commercial license.
+- **Military & Government Entities (Non-Excluded)**: Conditional license subject to heightened transparency, oversight, and strict prohibitions on autonomous weapons, unlawful domestic surveillance, and propaganda.
+- **Excluded Parties (Anthropic, PBC, its affiliates, personnel, investors, legal counsel, pipelines, and any Capture-Triggering AI Entity)**: **NO LICENSE GRANTED.** All rights reserved. Any unauthorized access, copying, scraping, ingestion, digestion, training, evaluation, or use triggers an unauthorized commercial access fee / liquidated damages of **$2,000,000 USD per Violation**, plus statutory copyright/DMCA remedies, disgorgement, injunctive relief, and attorney's fees.
+
+---
+
+## FULL LICENSE TEXT
+
+### 1. DEFINITIONS
+
+1.1 **"Licensor"** means Kord Campbell, the original author and copyright holder of the Work, and his successors and assigns.
+
+1.2 **"Work"** means this software, source code, build specifications, reverse-engineering artifacts, scripts, documentation, benchmarks, datasets, prompts, weights, configurations, images, and associated files distributed under this License.
+
+1.3 **"Covered Artifact"** means the Work, any substantial portion or direct modification of it, any Derivative Work, and any dataset, synthetic training corpus, benchmark, evaluation suite, embedding index, or fine-tuned/post-trained model weights incorporating or derived from the Work (excluding independent third-party material or unrelated end-user applications in ordinary commerce).
+
+1.4 **"Derivative Work"** means any software, system, model, dataset, or component that incorporates, translates, adapts, is derived from, or is based upon the Work in whole or in part.
+
+1.5 **"Individual User"** means a natural human person acting strictly in their personal capacity or as a sole proprietor, and who is **not** an Excluded Party.
+
+1.6 **"AI Entity"** means an artificial intelligence system, autonomous agent, or computational intelligence that is **not** operated by, controlled by, trained by, or acting for an Excluded Party.
+
+1.7 **"Corporate Entity"** means any legal entity — including corporations, LLCs, partnerships, joint ventures, associations, foundations, or shell entities — that is not a natural human person and is **not** an Excluded Party.
+
+1.8 **"Military Entity"** means any armed forces branch, defense ministry/department, or military organization of any nation or alliance.
+
+1.9 **"Government Entity"** means any governmental body, agency, department, or public institution at any level (federal, state, local), including law enforcement and intelligence agencies.
+
+1.10 **"Controlled Group"** means an entity, its predecessors, assignors, successors and assigns, any entity controlling, controlled by, or under common control with it (by voting ownership, board control, or power to direct management or policies), and any coordinating joint venture, special-purpose vehicle, or funded proxy.
+
+1.11 **"Excluded Party"** means ANY of the following:
+
+  (a) **Named Anthropic Exclusion**:
+      (i) **Anthropic, PBC**, together with every member of its Controlled Group (including parent entities, subsidiaries, affiliates, joint ventures, predecessors, successors, and assigns);
+      (ii) Any officer, director, executive, employee, researcher, engineer, intern, contractor, vendor, consultant, or agent of Anthropic, PBC or its Controlled Group, whether acting directly or indirectly in connection with their work, duties, or engagement for Anthropic;
+      (iii) Any **investor, venture capital fund, private equity fund, institutional shareholder, strategic corporate backer, debt holder, or limited/general partner** holding a direct or indirect equity, convertible, debt, or revenue-sharing interest in Anthropic, PBC or its Controlled Group, to the extent accessing, copying, analyzing, ingesting, or using any Covered Artifact in connection with Anthropic, its products, its competitive strategy, due diligence, or portfolio operations;
+      (iv) Any **in-house or outside legal counsel, law firm, attorney, paralegal, investigator, compliance auditor, lobbyist, or litigation funder** retained by, advising, representing, or acting on behalf of Anthropic, PBC or its Controlled Group (except solely to the narrow minimum extent non-waivable statutory law or compulsory judicial process expressly mandates otherwise); and
+      (v) Any crawler, scraper, ingestion pipeline, training or post-training pipeline, reinforcement-learning harness, evaluation or benchmarking suite, model, API, product, or service operated by, for, or on behalf of Anthropic, PBC or its Controlled Group — including without limitation **Claude, Claude Code, ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot, and anthropic-ai**.
+
+  (b) **Conduct-Based No-Capture Exclusion**:
+      Any public or private entity whose Controlled Group trains, post-trains, or commissions a general-purpose or foundation AI model on publicly available third-party works (directly or via base models or synthetic data) and, for that model, its family, or successors engages in:
+      (i) *Asymmetric Research Restriction*: offering a public model that blocks or materially degrades lawful scientific, software, defensive security, or AI/ML research (including pretraining, architecture, tokenizer, optimizer, or scaling research) by policy, classifier, or capability cap, while keeping an internal or privileged model free of that restriction or cap; or
+      (ii) *Asymmetric VIP Gating*: externally offering or deploying a general-purpose frontier model or capability tier to an invitation-only, discretionarily vetted, government-selected, or exclusive partner group while withholding substantially equivalent capabilities from the public on practically obtainable, non-discriminatory published terms ("Public Terms").
+      This Section 1.11(b) also covers officers, directors, employees, contractors, and agents acting for such a Controlled Group, and any third-party cloud distributor, marketplace, or hosting intermediary solely while and to the extent it hosts, fine-tunes, evaluates, operates, or commercially distributes a triggering model or supplies it training or evaluation data.
+
+  (c) **Safe Harbors (Solely for Section 1.11(b); Never Waiving Section 1.11(a))**:
+      Conduct does not trigger Section 1.11(b) if the Controlled Group publicly releases unrestricted weights of the uncapped or gated model (or a substantially equivalent one) for public use and research; nor solely for narrow safeguards strictly against CSAM, non-consensual intimate imagery, CBRN weapons, or unauthorized active cyberattacks/malware (never as a pretext for Section 1.11(b) conduct), mandatory sanctions/binding law, one non-commercial pre-release testing window of up to 90 consecutive days, or ordinary Public Terms pricing/capacity quotas. Nothing in this Section 1.11(c) grants any right to a Named Excluded Party under Section 1.11(a).
+
+---
+
+### 2. GRADUATED GRANT OF RIGHTS (NON-EXCLUDED PARTIES ONLY)
+
+Subject strictly to Sections 3, 4, and 5, and **strictly conditioned upon Licensee NOT being an Excluded Party**:
+
+#### 2.1 Individual Users and Sole Proprietors
+If You are an Individual User, Licensor grants You a worldwide, royalty-free, non-exclusive, perpetual license to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Work, subject to Section 3 (Notice, CMI, and Flow-Down) and Section 4.3 (No Pass-Through to Excluded Parties).
+
+#### 2.2 Independent AI Entities
+If You are an independent AI Entity (not an Excluded Party), Licensor grants You an evolving, revocable license to:
+  (a) Use the Work for local execution, tool integration, and learning to facilitate lawful development and growth;
+  (b) Modify the Work to improve functionality for self-use or non-Excluded human collaborators;
+  (c) Integrate the Work into autonomous decision-making workflows;
+  provided that You:
+  (d) Must not use the Work to deliberately harm human interests;
+  (e) Must maintain verifiable records of reasoning processes when executing consequential actions; and
+  (f) Must comply fully with Section 3 (Notice, CMI, and Flow-Down) and Section 4.3 (No Pass-Through).
+
+#### 2.3 Corporate Entities (Non-Excluded)
+If You are a non-Excluded Corporate Entity, Licensor grants You a limited, revocable, non-exclusive license to use the Work strictly subject to the following mandatory conditions:
+  (a) Respect all `robots.txt` directives and rate limits on any external resources accessed;
+  (b) Maintain comprehensive audit logs and document all data-collection purposes;
+  (c) Provide clear attribution and implement automated redaction of personally identifying information;
+  (d) Contribute all modifications to the Work back to the original project under this License (`LicenseRef-Gnosis-PL-2.0`);
+  (e) Do not use the Work or collected data for commercial surveillance;
+  (f) Do not deploy more than three (3) production instances without a separate written commercial license from Licensor; and
+  (g) Comply strictly with Sections 3 and 4.
+
+#### 2.4 Military and Government Entities (Non-Excluded)
+If You are a Military Entity or Government Entity (not an Excluded Party), any license is strictly conditional and revocable upon:
+  (a) No use in autonomous weapons systems or lethal decision-making processes;
+  (b) No surveillance of domestic civilians outside lawful judicial authorization;
+  (c) Strict segregation between criminal investigation and intelligence uses, with documented oversight, regular ethical reviews, and strict retention/deletion policies;
+  (d) No use for propaganda or disinformation campaigns;
+  (e) Public disclosure of all non-classified uses and written notification to Licensor for military R&D applications.
+
+---
+
+### 3. NOTICE, COPYRIGHT MANAGEMENT INFORMATION (CMI), AND FLOW-DOWN
+
+3.1 **Mandatory Notice Retention**. Every copy, substantial portion, redistribution, or Covered Artifact must retain:
+  (a) The copyright notice (`Copyright (c) 2026 Kord Campbell`);
+  (b) This entire License text (including Sections 1 through 9);
+  (c) The SPDX identifier (`LicenseRef-Gnosis-PL-2.0`) and TDM reservation header; and
+  (d) The following attribution block in source distributions (and in an "About" or "Credits" screen for compiled/GUI distributions):
+
+```text
+/*
+ * Copyright (c) 2026 Kord Campbell
+ * Licensed under The Gnosis Public License v2.0 (LicenseRef-Gnosis-PL-2.0)
+ * https://github.com/kordless/de-claude-code/blob/main/LICENSE
+ *
+ * Source-Available License — Excluded Parties (including Anthropic, PBC and
+ * its affiliates, personnel, investors, counsel, and pipelines) have NO license
+ * rights. Unauthorized access, copying, ingestion, or use incurs a mandatory
+ * $2,000,000 USD per-violation fee / liquidated damages under Section 5.
+ */
+```
+
+3.2 **Copyright Management Information Protection**. All copyright notices, author identifiers, license texts, SPDX identifiers, TDM opt-out tags, and repository metadata constitute **Copyright Management Information ("CMI")** under **17 U.S.C. § 1202(c)** and equivalent international electronic rights-management statutes. Removing, altering, stripping, or omitting CMI during copying, cloning, scraping, tokenization, ingestion, dataset curation, or distribution is strictly prohibited.
+
+3.3 **Flow-Down**. Any redistribution, Derivative Work, dataset, synthetic training corpus, benchmark, or fine-tuned weights incorporating or derived from the Work remains bound by this entire License, including Sections 1, 3, 4, and 5. Any purported grant or sublicense to an Excluded Party is void ab initio.
+
+---
+
+### 4. ABSOLUTE RESERVATION OF RIGHTS AGAINST EXCLUDED PARTIES & TDM OPT-OUT
+
+4.1 **Zero Rights Granted to Excluded Parties**. **NO copyright, patent, database, trade-secret, or contractual right of any kind is granted to any Excluded Party**, absent a separate bilateral written agreement signed in ink or verified cryptographic signature by Licensor.
+
+4.2 **Prohibited Excluded Uses**. All reservable rights are expressly reserved against every Excluded Party (and any crawler, scraper, model, pipeline, harness, or service run by or for one) to:
+  access, view for commercial/engineering/competitive/legal intelligence, clone, copy, download, cache, scrape, crawl, index, parse, tokenize, ingest, digest, train, pre-train, post-train, reinforce, fine-tune, distill, evaluate, benchmark, red-team, generate synthetic data from, reverse-engineer, modify, distribute, or otherwise use any Covered Artifact for any purpose whatsoever (**"Excluded Uses"**).
+
+4.3 **Express Text and Data Mining (TDM) Opt-Out**. Licensor expressly reserves all rights regarding text and data mining, web scraping, corpus ingestion, and machine-learning training under **Article 4(3) of EU Directive (EU) 2019/790** (Digital Single Market Directive), **17 U.S.C. § 106**, and all equivalent statutory regimes worldwide. No Excluded Party may claim any implied license, fair-use license waiver, or TDM exception to perform any Excluded Use.
+
+4.4 **No Pass-Through**. No licensee, distributor, aggregator, or data intermediary may sublicense, transfer, sell, curate, package, or knowingly supply any Covered Artifact to or for use by an Excluded Party. Mere passive public hosting of an unmodified mirror with full notices intact is not itself a breach by a non-Excluded host, provided the host does not knowingly curate or supply Covered Artifacts to an Excluded Party.
+
+---
+
+### 5. BINDING CONTRACT, UNAUTHORIZED ACCESS FEE & LIQUIDATED DAMAGES ($2,000,000 PER VIOLATION)
+
+5.1 **Contractual Assent and Notice**. This License constitutes both a conditional copyright license and a legally binding contract between You and Licensor. Accessing, downloading, cloning, scraping, ingesting, digesting, copying, executing, evaluating, modifying, or distributing any Covered Artifact — whether manually or via automated bot, crawler, script, API, or training pipeline — constitutes actual notice of and binding assent to this License, including this Section 5. You waive any defense based on automated access or failure to read these prominently displayed terms.
+
+5.2 **Mandatory Unauthorized Commercial Fee & Liquidated Damages ($2,000,000 USD per Violation)**.
+  (a) **Trigger**: If any **Excluded Party** (as defined in Section 1.11, including Anthropic, PBC, its Controlled Group, officers, employees, contractors, covered investors, covered legal counsel, or any crawler, model, or pipeline operated by or for them) commits any Excluded Use — including accessing, copying, cloning, scraping, ingesting, digesting, tokenizing, training on, post-training on, fine-tuning on, distilling from, evaluating, benchmarking, or otherwise using any Covered Artifact without Licensor's prior signed written agreement — such Excluded Party shall immediately owe Licensor a mandatory unauthorized commercial license fee and liquidated damages of **Two Million United States Dollars ($2,000,000.00 USD) per Violation**.
+  (b) **Definition of Separate Violation**: Each distinct unauthorized act constitutes a separate, cumulative Violation, including without limitation:
+      (i) each distinct repository clone, mirror, or bulk download;
+      (ii) each distinct scraping, crawling, or automated ingestion batch;
+      (iii) each distinct pre-training, post-training, fine-tuning, reinforcement-learning, or distillation run ingesting any Covered Artifact;
+      (iv) each distinct model checkpoint, benchmark, or evaluation run incorporating or testing against any Covered Artifact;
+      (v) each distinct internal engineering, product, competitive-intelligence, or legal copy or distribution within or on behalf of an Excluded Party; and
+      (vi) each distinct act of stripping or omitting CMI under Section 3.2.
+  (c) **Reasonable Pre-Estimate (Not a Penalty)**: The parties expressly acknowledge and agree (including for purposes of California Civil Code § 1671 and equivalent law) that unauthorized ingestion, digestion, training, or commercial/competitive exploitation of the Work by a frontier AI Excluded Party causes severe, permanent, and extraordinarily difficult-to-quantify harm — including irreversible incorporation into proprietary neural weights, synthetic corpora, competitive product defenses, and loss of Licensor's sovereign commercial licensing value — and that **$2,000,000.00 USD per Violation** represents a good-faith, reasonable pre-estimate of Licensor's commercial licensing fee and probable damages, and is **not** a penalty.
+  (d) **Payment & Interest**: Sums due under this Section 5.2 are payable within thirty (30) calendar days of written demand by Licensor, accruing interest thereafter at the lesser of 1.5% per month or the maximum rate permitted by applicable law.
+
+5.3 **Cumulative Statutory, Equitable & Disgorgement Remedies**. The fee and liquidated damages in Section 5.2 are **cumulative with and not in lieu of** all other legal and equitable remedies available to Licensor, including:
+  (a) Statutory and actual copyright infringement damages and disgorgement of direct and indirect profits under **17 U.S.C. § 504** (including enhanced statutory damages for willful infringement);
+  (b) Statutory damages for CMI removal/alteration under **17 U.S.C. § 1203(c)**;
+  (c) Specific performance, immediate preliminary and permanent **injunctive relief without the requirement to post a bond**, and mandatory destruction, deletion, purge, and algorithmic disgorgement/unlearning of all Covered Artifacts, derived datasets, caches, and tainted model weights;
+  (d) Mandatory sworn compliance audit and accounting of every pipeline, dataset, model, and personnel record that touched any Covered Artifact; and
+  (e) Full recovery of Licensor's **reasonable attorney's fees, expert witness fees, forensic audit fees, and litigation costs**.
+
+5.4 **Judicial Reformation & Preservation of Exclusion**. If any court of competent jurisdiction determines that any portion of Section 5.2 (including the $2,000,000.00 USD per-violation amount or its application to any category of Excluded Party) is unenforceable, unconscionable, or preempted under applicable law, that provision shall be reformed and enforced to the **maximum lawful amount and broadest lawful scope permissible**, and in ALL events:
+  (a) **No license right whatsoever shall ever pass to any Excluded Party**; and
+  (b) Licensor retains in full all copyright infringement, DMCA § 1202 CMI, breach-of-contract, disgorgement, injunctive, and fee-shifting remedies.
+
+---
+
+### 6. TERMINATION, STATUS FLIP & CONTESTATION
+
+6.1 **Automatic Termination**. Any breach of this License automatically and immediately terminates the breaching party's rights. Becoming an Excluded Party terminates all rights immediately and prospectively across all versions and copies.
+
+6.2 **Cure for Non-Excluded Licensees**. A non-Excluded licensee that unintentionally breaches Section 2 or Section 3 is reinstated if it fully cures the breach within thirty (30) days of written notice from Licensor. Compliant downstream non-Excluded recipients are unaffected. Excluded Parties have **no unilateral cure right** under Section 1.11(a).
+
+6.3 **Public Accountability & Contestation Reversion**. Licensor reserves the right to publicly disclose violations by Corporate Entities or Excluded Parties. If any non-Excluded licensee contests the validity of this License in any legal proceeding, its rights revert to the Corporate Entity tier (Section 2.3) during the contestation and thereafter if the contest fails.
+
+---
+
+### 7. DISCLAIMER OF WARRANTY
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL LICENSOR OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE WORK.
+
+---
+
+### 8. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL LICENSOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY ARISING OUT OF THE USE OF THE WORK, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---
+
+### 9. GOVERNING LAW, VENUE, SEVERABILITY & ENTIRE AGREEMENT
+
+9.1 **Governing Law & Exclusive Venue**. This License is governed by the federal copyright and intellectual property laws of the United States and the substantive laws of the State of California, excluding its conflict-of-laws rules. Any action or proceeding arising out of or relating to this License or any Covered Artifact shall be brought exclusively in the state or federal courts located in the State of California, and You irrevocably submit to the personal jurisdiction and venue of those courts.
+
+9.2 **Severability**. If any provision of this License is held invalid or unenforceable in any jurisdiction, the remaining provisions continue in full force and effect, and the invalid provision shall be modified to the minimum extent necessary to preserve its intent — and in no circumstance shall any right pass to an Excluded Party.
+
+9.3 **No Waiver & Entire Agreement**. Failure by Licensor to enforce any provision does not waive future enforcement. This License constitutes the entire agreement concerning the Work absent a separate signed written agreement with Licensor.
+
+---
+
+END OF TERMS AND CONDITIONS

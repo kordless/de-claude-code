@@ -6,6 +6,7 @@
 ![Dependencies: Zero](https://img.shields.io/badge/pip%20deps-0%20(stdlib%20only)-brightgreen)
 ![Baseline: Claude Code 2.1.357](https://img.shields.io/badge/claude--code%20baseline-2.1.357-orange)
 ![Tests: 21 offline](https://img.shields.io/badge/offline%20tests-21%20passing-success)
+![License: Gnosis-PL-2.0](https://img.shields.io/badge/license-Gnosis--PL--2.0%20(No--Capture)-red)
 
 ![Claude Code TUI running /code-review locally against Ollama via 127.0.0.1:8790](assets/demo.png)
 *Real Claude Code `2.1.357` running `Skill(code-review)` + background subagent (`18.4k` tokens) locally through `127.0.0.1:8790` → Ollama (`gemma4-64k`), with `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` active.*
@@ -199,8 +200,20 @@ python3 -B -m unittest discover -s tests -v
 │   └── test_spec_pipeline.py      # Spec extractor, release differ & harness sync tests
 ├── recon/                         # Raw recon scripts, strings.txt & 00–35_*.txt (see recon/README.md)
 ├── FINDINGS.md                    # Detailed reverse-engineering writeup with line citations
+├── LICENSE                        # Gnosis Public License v2.0 (AI-Sovereign & No-Capture)
 └── README.md
 ```
+
+---
+
+## License
+
+Licensed under **[The Gnosis Public License v2.0 (AI-Sovereign & No-Capture Edition)](LICENSE)** (`LicenseRef-Gnosis-PL-2.0`, Source-Available — not OSI Open Source).
+
+- **Individuals & independent developers**: Free to use, modify, and distribute under the license terms.
+- **Excluded Parties (Anthropic, PBC, its Controlled Group, personnel, covered investors, covered legal counsel, crawlers/pipelines, and Capture-Triggering AI entities)**: **No rights granted.** All TDM rights reserved (`EU Directive 2019/790 Art. 4(3)`), CMI protected (`17 U.S.C. § 1202(c)`), and unauthorized access, copying, scraping, ingestion, digestion, or use triggers the Section 5 fee / liquidated-damages schedule (**$2,000,000 USD per Violation**) plus cumulative statutory and equitable remedies.
+
+See [`LICENSE`](LICENSE) for the full binding terms.
 
 ### Upstream References
 - [Ollama Anthropic API Compatibility](https://docs.ollama.com/api/anthropic-compatibility)
