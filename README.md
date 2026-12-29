@@ -41,6 +41,15 @@ Claude Code ships as a ~326 MB Bun single-file binary speaking **only** the nati
 1. **A strict local gateway + launcher** ([`ollama_shim.py`](ollama_shim.py) + [`run_harness.sh`](run_harness.sh)) that forwards structured Messages requests straight to Ollama's native `/v1/messages` endpoint — keeping real `tool_use` / `tool_result` round trips, thinking blocks, images, and Claude Code's native permission prompts intact.
 2. **A reproducible binary-audit & release-diff pipeline** ([`scripts/extract_spec.py`](scripts/extract_spec.py), [`scripts/diff_builds.py`](scripts/diff_builds.py), [`scripts/sync_harness.py`](scripts/sync_harness.py)) that extracts a canonical build spec (`builds/<version>/spec.json`, `SPEC.md`, `hosts.blocklist`) whenever Claude Code updates, flags new hidden hosts or removed kill switches, and keeps `run_harness.sh` in sync.
 
+### Why not just use `ollama launch claude` or Ollama's UI "apps"?
+
+Ollama now suggests launching Claude Code directly via `ollama launch claude` or its built-in UI app launchers. In practice, direct/UI-launched setups routinely struggle with real agentic coding sessions for four reasons:
+
+- **Unverified tool calling & stream breaks**: Ollama's built-in app launchers do not test whether the chosen model actually executes structured Anthropic `tool_use` / `tool_result` loops reliably, nor do they guard against truncated SSE streams, missing `tool_use` blocks, or Ollama's `4096`-token default context cutoff (which causes Claude Code's ~21k-token system + tool prompt to fail with `HTTP 400`). `de-claude-code` validates every SSE frame strictly in [`ollama_shim.py`](ollama_shim.py) and ships [`scripts/smoke_ollama.py`](scripts/smoke_ollama.py) to prove a model completes a live tool round trip before you rely on it.
+- **No air-gap or telemetry kill switches**: `ollama launch claude` points `ANTHROPIC_BASE_URL` at Ollama, but does **not** set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, `DISABLE_TELEMETRY=1`, `DISABLE_AUTOUPDATER=1`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`, `CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1`, or `unset CLAUDE_CODE_ENABLE_TELEMETRY` — and does not block hardcoded non-`ANTHROPIC_BASE_URL` hosts like `wss://bridge.claudeusercontent.com`.
+- **No credential/header scrubbing or audit logs**: `ollama_shim.py` strips client auth/cookie/beta headers, enforces body/event size caps, and prints live per-request JSON telemetry (status, model, token counts, latency) without logging prompt bodies.
+- **No `/model` tier mapping or update auditing**: `--model-map` lets Claude Code's `/model` picker and background subagents route to different local Ollama models (e.g., fast `haiku` vs. heavy `opus`), while `extract_spec.py` + `diff_builds.py` catch new hosts or removed kill switches across Claude Code updates.
+
 ---
 
 ## Architecture
