@@ -1,0 +1,6 @@
+      6 "Bash"
+      3 "Write"
+      1 "WebFetch"
+      1 "Read"
+      1 "Grep"
+      1 "Edit"

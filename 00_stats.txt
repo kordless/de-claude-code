@@ -1,0 +1,2 @@
+406715 /workspace/hn/re/strings.txt
+-rwxr-xr-x 2 root root 326460080 Dec 28 18:08 /usr/local/share/npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe

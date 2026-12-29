@@ -1,0 +1,11 @@
+https://code.claude.com
+https://downloads.claude.ai
+https://downloads.claude.ai.
+https://platform.claude.com
+https://api.anthropic.com,
+https://api.anthropic.com/api/event_logging/v2/batchX25519MLKEM768:P-384:X25519:P-256/cookbook/claude-staging.aiERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE*.claude.com.claude.sitetengu_frolicking_nest
+https://api.anthropic.com/api/oauth/claude_cli/create_api_keyCLAUDE_CODE_CUSTOM_OAUTH_URL
+https://api.anthropic.com/api/oauth/claude_cli/roleshttps://platform.claude.com/oauth/code/callbackhttps://platform.claude.com/buy_credits?returnUrl=/oauth/code/success%3Fapp%3Dclaude-code00000000-0000-4000-8000-00000000c4a99d1c250a-e61b-44d9-88ed-5944d1962f5ehttps://platform.claude.com/oauth/authorize/v1/mcp/{server_id}https://mcp-proxy.anthropic.com59637612-477b-4836-a601-b0589eda7704APPDOMAIN_MANAGER_machineAdminPinsSignInOrg:
+https://api.anthropic.com/api/oauth/cri.
+https://api.anthropic.com/api/web/domain_info?domain=ant.dev-----BEGIN
+https://api.anthropic.com/claudeai-rpc/anthropic.claudeai.buddy.v1.BuddyService/Reactplugin_grant_noticetengu_sorted_bunnysteward_pasted_tokenonboarding_step_completebridge_session_patch_request_failedtengu_device_hooks_client_registerxamlworkflow_rate_limit_waitbash_rm_guardplan_remote_openshell_login_path_checkccs_mcp_public_answersanthropic/memory.pass_iddevice_second_keykept_awake_noticeapi_ultrareview_preflightccr_unstarted_calls_go_onfive_hour_stop_lineTest

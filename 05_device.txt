@@ -1,0 +1,120 @@
+                                   (default: hostname; env:
+                              (default:  holds a new environment secret, and the server accepted it[runner:orchestrator] stop: the poll in flight was not answered in time. If the server had claimed a session for it, that session is requested again only after --expected-spawn-seconds[runner:warn] The server refused the new environment secret in  has not ended in s (check its mount). To serve another environment, restart the orchestrator no longer holds an environment secret of  is not a regular file, so it is not read again. Restart the orchestrator to change its environment secret. The orchestrator keeps the environment secret that it has. expired work-order file(s) left in [runner:orchestrator] emptied [runner:orchestrator] failed to empty [runner:orchestrator] failed to list --scm-connector-host: hostname must be a bare hostname or [v6] literal--scm-connector-host port must be an integer in [1, 65535]--scm-connector-host: hostname is empty--scm-connector-host-rewrite expects bare hostnames, not URLs--scm-connector-host-rewrite requires <from>=<to_host:to_port>path must be a non-empty stringpath must start with /path must not start with // (scheme-relative)path must not contain backslashhttps://placeholder.invalid/scm-connector dial host is not a valid URL hostpath escaped the configured origin connector_id=[runner:scm-connector] starting provider=error reading GHES response body: PTY tunnel is not supported by the SCM connectorWebSocket tunnel is not supported by the SCM connector[runner:scm-connector] failed to parse tunnel request: [runner:scm-connector] reconnecting in [runner:scm-connector] standby (close code --scm-connector-ca-file read from [runner:scm-connector] reading --scm-connector-ca-file: WebSocket open timeout forward= (dial=[runner:scm-connector] connected provider=[runner:scm-connector] stopped--scm-connector-provider must match ^[a-z0-9-]{1,32}$--scm-connector-host requires HOST[:PORT]--hook-label cannot be used with --min-idle: a standby runner ignores the labels of the session that it takes. Remove one of the two--hook-label takes one argument: put commas between the words, as in size=small,large, and give each label a flag of its ownre-claims the lease while this hook is still running and both spawn a runners
+                              authorization or routing. Set it when the hostname is not
+            @throwTypeError(`onResolve() returned the namespace "${userNamespace}", but no onLoad() callback handles that namespace`);
+           console.debug(`Reloaded ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+           console.debug(`Started ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+          $tenantId = "Unable to execute PowerShell. Ensure that it is installed in your systemTo troubleshoot, visit https://aka.ms/azsdk/js/identity/powershellcredential/troubleshoot.Please run 'Connect-AzAccount' from PowerShell to authenticate before using this credential.No access token found in the output. Received output: Unable to parse the output of PowerShell. Received output: ChainedTokenCredential.getTokenFailed to retrieve a valid tokenClientCertificateCredential: tenantId and clientId are required parameters.ClientCertificateCredential: Provide either a PEM certificate in string form, or the path to that certificate in the filesystem. To troubleshoot, visit https://aka.ms/azsdk/js/identity/serviceprincipalauthentication/troubleshoot.ClientSecretCredential: clientId is a required parameter. To troubleshoot, visit https://aka.ms/azsdk/js/identity/serviceprincipalauthentication/troubleshoot.ClientSecretCredential: tenantId is a required parameter. To troubleshoot, visit https://aka.ms/azsdk/js/identity/serviceprincipalauthentication/troubleshoot.UsernamePasswordCredential: tenantId is a required parameter. To troubleshoot, visit https://aka.ms/azsdk/js/identity/usernamepasswordcredential/troubleshoot.UsernamePasswordCredential: username is a required parameter. To troubleshoot, visit https://aka.ms/azsdk/js/identity/usernamepasswordcredential/troubleshoot.UsernamePasswordCredential: password is a required parameter. To troubleshoot, visit https://aka.ms/azsdk/js/identity/usernamepasswordcredential/troubleshoot.AZURE_CLIENT_SEND_CERTIFICATE_CHAIN: ; sendCertificateChain:  and username:  and certificatePath: Invoking ClientCertificateCredential with tenant ID: Invoking ClientSecretCredential with tenant ID: Invoking UsernamePasswordCredential with tenant ID:  and clientSecret: [REDACTED]EnvironmentCredential.getTokenEnvironmentCredential authentication failed. To troubleshoot, visit https://aka.ms/azsdk/js/identity/environmentcredential/troubleshoot. failed, reason: . Valid values are 'prod' or 'dev'.Invalid value for AZURE_TOKEN_CREDENTIALS =  because of an error creating the credential: MopFailed to get access tokenMust be a valid URI, e.g. https://example.com//***:***@Invalid parent proxy URL, ignoring: unsupported scheme or empty hostInvalid destination port: Invalid destination host for CONNECT: Proxy closed during CONNECT handshakeCONNECT handshake timed out
+          if (userNamespace && userNamespace !== "file" && (!onLoad || !onLoad.@has(userNamespace)))
+          if (userNamespace === "dataurl") {
+          if (userNamespace === "file") {
+          reason = `Host: ${hostname}. is not cert's CN: ${cn}`;
+          reason = `Host: ${hostname}. is not in the cert's altnames: ${altNames}`;
+          result.auth = authInHost.shift(), result.hostname = result.host = authInHost.shift();
+          tls = server[bunTlsSymbol](hostname)[0], contexts = tls.contexts;
+          userNamespace = inputNamespace;
+        ArrayPrototypePush(origins, `https://${hostname}${port !== @undefined && port !== 443 ? `:${port}` : ""}`);
+        _defineProperty(err, 'name', { value: 'This tool call did not run. The piece of code that it belongs to had already finished, and a timer or promise that finished code leaves running can't make tool calls. To run these steps, send them again in one piece of code that awaits each of them.This tool call did not run. The code that made it finished or was stopped before the call could start. If it is still needed and nobody stopped the code, make the call again in code that awaits it.Claude can't check that artifact. Open it yourself: Couldn't open that artifact. It may have been deleted, or it isn't shared with you.Couldn't open that artifact. It's in another organization. Run /login if it's one of yours.Couldn't check that artifact, so it wasn't opened. Try again.Couldn't open that artifact. Nothing has been published to it yet.Couldn't open that artifact. It's public and from outside your organization.[VSCode] Failed to send open_artifact notification (hook_may_cover_artifactbuiltin_open_action_offeredauto_open_skipped_envsubagent_or_no_uiauto_open_skipped_vscodeturn_interruptedvscode_open_not_sentbrowser_open_failedtengu_breezy_acornno_doc_in_answerbare_watch_comments_offnot_created[Claude in Chrome] Failed to install native host: [Claude in Chrome] First-time install detected, but extension not installed, skipping reconnect[Claude in Chrome] First-time install detected, opening reconnect page in browser[Claude in Chrome] Failed to check extension installation during manifest install: /f\/d in Windows registry: [Claude in Chrome] Registered native host for [Claude in Chrome] Failed to register native host for [Claude in Chrome] Could not repair wrapper exec bit: [Claude in Chrome] Failed to check extension installation during cache refresh: CA certs: Config fallback failed: CA certs: Found NODE_EXTRA_CA_CERTS in config/settings: , settingsEnv keys: CA certs: Config fallback - globalEnv keys: [Claude in Chrome] browser hints: preferred= local= (re-send; in-session pick stands)Chrome extension disconnected mid-call] Using a relay connection made for a different account from the one signed in: the host has switched off the check that refuses it] Closing the bridge socket: it connected as a different account from the one signed inBridge client disconnectedchrome_bridge_identity_mismatchthis connection was for a different account from the one signed in] Not connecting: nobody is signed in] Not connecting, starting connection..., wsState=] Already connected and authenticated] ensureConnected called, connected=] Connect in progress or reconnect scheduled, waiting..., authenticated=] Connection timeout, connected=] Connection successful] No longer connecting, giving up] Bridge not connected] Bridge disconnected before tool call was sent] No Chrome extension connected after discovery] browser activity observer threw] Sending tool_call: no extension selected not sent: its browser is no longer selectedthe bridge socket belongs to a different account, or nobody is signed in] requirePairedDevice: persisted device never arrived; refusing to auto-selectthe last-picked] requirePairedDevice set but no persistedDeviceId; refusing to auto-select] No extensions found after waiting Detected file add/remove of non supported extension: ] Auto-connecting to the only connected other(s) visible); waitingchrome_bridge_browser_selectedlist_extensions not sent: only the paired browser may be used not sent: a targeted call cannot raise a permission promptms for the previously selected extension to return] Waiting up to ] Bridge disconnected while waiting for the selected browser] Selected Chrome extension:  absent from bridge roster after error; clearing selectionms for peer_connectedchrome_bridge_peer_wait] No extensions connected, waiting up to pairing_request] Connecting to bridge: ] No user ID available after ] Using dev user ID for bridge connection] No OAuth token available after ] Fetching user ID for bridge connectionno_user_id] Failed to create WebSocket after https://clau.de/chrome/permissions] No bridge config provided] Fetching OAuth token for bridge connection call hierarchy items:chrome_bridge_connection_startedwebsocket_errorchrome_bridge_handshake_timeout] Bridge connect stuck after 30000ms (ws_state=] WebSocket connected, sending connect message] Failed to parse bridge message:] Bridge received:  (ok=Bridge connection closed mid-call, duration: Bridge connection error: ] Bridge WebSocket error after ] Bridge error: chrome_bridge_peer_disconnected] Chrome extension disconnected from bridge (deviceId=] Chrome extension connected to bridge] Dropped a notification whose method is not a string] external_message_result for unknown request: , selected=chrome_bridge_peer_connected] Unrecognized bridge message type: ] Previously selected extension reconnected, auto-reselecting] Paired with "] Pairing prompt dismissed in extension] Waiting for Chrome extension to connect (duration: ] Paired with Chrome extension (duration: chrome_bridge_routing_ack] Error handling permission_request:] permission_request missing tool_use_id or request_id (not our call)] Ignoring permission_request for unknown tool_use_id post_timeout] Tool call completed: ] Extension disconnected during tool call: ] Received tool_result for unknown call: ] Tool call error: ] Received tool_result without tool_use_idchrome_bridge_tool_call_late_result] Tool call timed out: ] Tool call timed out with bridge disconnected: ms, pending calls: chrome_bridge_reconnect_exhausted] Bridge reconnecting in B
+        addServerName(handle, hostname, context.context);
+        console.debug(`Started ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+        hostDefaulted = !1, hostname = "0.0.0.0";
+        hostName = `[${socket.remoteAddress}]`;
+        hostName = socket.remoteAddress;
+        hostname,
+        if (!userNamespace)
+        if (@natives.URL.parse(url)?.hostname) {
+        if (forbiddenHostCharsIpv6.test(this.hostname))
+        listenInCluster(server, queryAddress, queryPort, queryAddressType, backlog, fd, exclusive, ipv6Only, reusePort, readableAll, writableAll, flags, path, hostname, tls, contexts);
+        own("hostname", @undefined), own("host", @undefined), own("port", @undefined);
+        own("unix", @undefined), own("hostname", flags.hostname ?? exportedHostname ?? "localhost"), own("port", port);
+        result.hostname = result.host = srcPath.shift();
+        ret += url.username;
+        return this.onResolveAsync(internalID, path, userNamespace, external), null;
+        server[kRealListen](@undefined, port, hostname, exclusive, ipv6Only, reusePort, readableAll, writableAll, tls, contexts, sharedFd), handle.adopted = !0;
+        throw @makeErrorWithCode(144, `entries['${hostname}'].certs`);
+        throw @makeErrorWithCode(144, `entries['${hostname}'].keys`);
+        throw @makeErrorWithCode(144, `options.sni['${hostname}'].certs`);
+        throw @makeErrorWithCode(144, `options.sni['${hostname}'].keys`);
+        var { path, namespace: userNamespace = inputNamespace, external } = result;
+        verifyError = checkServerIdentity.@call(receiver, hostname, cert);
+      --cache|--field|--header|--hostname|--input|--jq|--method|--preview|--raw-field|--template) flag="$a"; continue ;;
+      --hostname <host>     GitHub host of the request through this session's GitHub
+      @throwTypeError("hostname must be a string");
+      [tls, TLSSocketClass] = bunTLS.@call(server, hostname), serverOptions.servername = tls.serverName, serverOptions[kSocketClass] = TLSSocketClass, serverOptions[kPsk] = tls[kPsk], contexts = tls.contexts;
+      addServerName(handle, hostname, context.context);
+      console.debug(`Reloaded ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+      console.debug(`Started ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+      err = Error(`getaddrinfo ENOTFOUND ${url.hostname}`), err.syscall = "getaddrinfo", err.hostname = url.hostname;
+      flags.hostname = value.slice(0, colon), flags.port = parsePort(name, value.slice(colon + 1));
+      flags.hostname = value;
+      for (let { 0: hostname, 1: context } of tlsServer[kSNIContexts])
+      host: hostname[0] === "[" ? hostname.slice(1, -1) : hostname,
+      hostname: wildcard ?? host,
+      if (authoritative !== !1 && !StringPrototypeIncludes(hostname, "*"))
+      if (hasUsername)
+      if (host = url.hostname, host[0] === "[")
+      if (hostname === "*")
+      if (ipv6Hostname) {
+      if (relative.host ||= "", relative.hostname ||= "", relPath[0] !== "")
+      if (result.hostname !== relativeHostname)
+      if (this.hostname = this.hostname.slice(1, -1), rest[0] !== "/")
+      let auth = `${decodeURIComponent(username)}:${decodeURIComponent(password)}`;
+      let hostParts = RegExpPrototypeExec.@call(/[^A-Za-z0-9._-]/, hostnameASCIIWithoutFQDN) === null ? splitHost(hostnameASCIIWithoutFQDN) : [], wildcard = (pattern) => check(hostParts, pattern, !0);
+      let identity = processIdentityOptions(entries[hostname], `entries['${hostname}']`);
+      let identity = processIdentityOptions(sni[hostname], `options.sni['${hostname}']`);
+      let options = self[kConnectOptions], hostname = self.servername || options?.host || options?.socket?._host || self._host || "localhost", leaf = checkServerIdentity === builtinCheckServerIdentity && self.getPeerCertificate(!1), cert = (!leaf || checkServerIdentity(hostname, leaf)) && self.getPeerCertificate(!0);
+      let port = +url.port || (url.protocol === "wss:" || url.protocol === "https:" ? 443 : 80), host = url.hostname.startsWith("[") ? url.hostname.slice(1, -1) : url.hostname;
+      let verdict = asyncContext === @getInternalField(@asyncContext, 0) ? checkServerIdentity(hostname, cert) : (@getInternalField(@internalModuleRegistry, 9) || @createInternalModuleById(9)).run(asyncContext, checkServerIdentity, @undefined, hostname, cert);
+      let { hostname, port } = new @natives.URL(notifyUrl);
+      let { hostname, port } = new @natives.URL(unix);
+      let { hostname, port } = new @natives.URL(url);
+      let { port, authoritative } = sni[hostname];
+      listenInCluster(server, ip, port, family === 6 ? 6 : 4, backlog, fd, exclusive, ipv6Only, reusePort, readableAll, writableAll, flags, path, hostname, tls, contexts);
+      new @natives.URL("file://" + hostname + "/");
+      parsedURL.username = "", parsedURL.password = "", this.href = parsedURL.href;
+      process.nextTick(callback, null, [{ address: hostname, family: matchedFamily }]);
+      process.nextTick(callback, null, hostname, matchedFamily);
+      processed[hostname] = identity;
+      reason = `IP: ${hostname} is not in the cert's list: ` + ArrayPrototypeJoin.@call(ips, ", ");
+      relative.hostname = null, relative.port = null, result.auth = null;
+      rest = getHostname(this, rest, hostname, url);
+      result.auth = authInHost.shift(), result.hostname = result.host = authInHost.shift();
+      result.hostname = relativeHostname;
+      return @Buffer.concat([@Buffer.from("\\\\", "ascii"), @Buffer.from(domainToUnicode(hostname), "utf8"), decoded]);
+      return binding.hostname();
+      return self.hostname = hostname.slice(0, i), `/${hostname.slice(i)}${rest}`;
+      self.emit("error", (@getInternalField(@internalModuleRegistry, 39) || @createInternalModuleById(39)).bindException(err, createOptions.hostname, createOptions.port));
+      sniEntries[hostname] = {
+      this.#server = server, this.#url.hostname = server.hostname, this.#url.port = `${server.port}`;
+      this.hostname = "";
+      this.hostname = hostname;
+      this.hostname = this.hostname.toLowerCase();
+      throw @makeErrorWithCode(136, filepath, hostname);
+      url.hostname = hostname;
+      url.hostname = part;
+      url.port = hostname;
+      validateString(hostname, "entries key");
+      validateString(hostname, "options.sni key");
+      verifyHostname: verifyPeer !== "manual"
+      } else if (this.hostname = idnaToASCII(this.hostname), this.hostname === "" || forbiddenHostChars.test(this.hostname))
+    '--hostname-bin=[executable for getting system hostname]:hostname executable:_command_names -e'
+    'href', 'origin', 'protocol', 'username', 'password', 'host', 'hostname',
+    ({ hostname } = new @natives.URL(`ws://${host}`));
+    --hostname) host="$value" ;;
+    --hostname) prev='--hostname' ;;
+    --hostname=*) host="${a#--hostname=}" ;;
+    ...path ? { unix: path } : fd != null ? { fd, hostname } : { port, hostname }
+    [url, urlHostname] = parseServerUrl(target, adapter, options.adapter), query = readUrlQuery(url, isPostgres, parameters);
+    addServerName(handle, hostname, tlsServer[kSNIContexts].@get(hostname).context);
+    bare.username = bare.password = bare.hash = "", url = bare.href;
+    checkServerIdentity: (hostname, cert) => {
+    contexts.@delete(hostname), contexts.@set(hostname, context);
+    flags.hostname = value.slice(1, end);
+    for (let hostname of ObjectKeys(entries)) {
+    for (let hostname of sniKeys) {
+    host = auth + (thisHostname.includes(":") && !isIpv6Hostname(thisHostname) ? "[" + thisHostname + "]" : thisHostname);
+    hostname = path, port = @undefined;
+    hostname,
+    hostname: @undefined,
+    hostname: address,
+    hostname: flags.hostname ?? "localhost",
